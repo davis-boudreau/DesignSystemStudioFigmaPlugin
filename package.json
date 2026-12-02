@@ -1,0 +1,14 @@
+{
+  "name": "design-system-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test",
+    "check:ui": "npm run build && node scripts/check-ui.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0"
+  }
+}

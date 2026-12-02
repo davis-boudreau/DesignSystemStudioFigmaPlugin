@@ -1,0 +1,30 @@
+{
+  "id": "com.designsystemstudio.figma.plugin",
+  "name": "Design System Studio",
+  "api": "1.0.0",
+
+  "editorType": [
+    "figma"
+  ],
+
+  "main": "dist/code.js",
+
+  "ui": "dist/ui.html",
+
+  "documentAccess": "dynamic-page",
+
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  },
+
+  "permissions": [],
+
+  "enableProposedApi": false,
+
+  "relaunchButtons": [
+    {
+      "command": "open",
+      "name": "Open Brand Color Tokens"
+    }
+  ]
+}   

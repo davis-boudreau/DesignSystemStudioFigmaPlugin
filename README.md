@@ -14,8 +14,8 @@ each page uses its supplied stylesheet with the same live color overrides.
    126 typical roles by default; 128 advanced roles are optional.
 2. Choose **Light (default)** or **Dark** to edit that mode independently.
 3. Edit brand colors and review the ramp directly under each color.
-   Every swatch shows its token name and HEX value below it, in both the plugin
-   and generated Figma board. Plugin ramps scroll horizontally to keep labels legible.
+   Each ramp is a continuous strip with the step, HEX, RGB, OKLCH, and token name
+   beneath every shade. Plugin ramps scroll horizontally to keep labels legible.
 4. Expand a semantic category. Assign a site default or any brand shade to each role.
    Its UI sample and the sample site update immediately.
    Under **Advanced roles**, enable **Include advanced roles in Figma output**
@@ -32,7 +32,8 @@ the project names Neutrals, Brand 1, and Brand 2. Additional brand colors can be
 added, starting at Brand 3. The original eleven brand references remain available
 in the supplied sample theme. Primary and Secondary are semantic roles. These are custom brand colors,
 not Tailwind's built-in colors or an exact reproduction of its shade values.
-The 50–950 step labels are a familiar ramp convention; 500 preserves the input.
+Ramps use an 11-step 50–950 scale with an OKLCH lightness and chroma curve.
+The 500 shade preserves the original brand color.
 
 Roles within each category are ordered by importance: core colors and paired
 foregrounds/backgrounds first, then hover/focus/active/selected states, with disabled
@@ -57,6 +58,8 @@ unchecked, and indeterminate states. Up to twelve brands and 512 roles are suppo
 - A brand palette and its eleven-shade ramps on the current page.
 - A new **Figma page for each semantic category**, such as `My Project / Surfaces`.
 - Side-by-side **Light and Dark** sheets on every category page.
+- A practical context for each category, such as checkout surfaces, billing
+  actions, and shipment links. Each sample names the CSS property it illustrates.
 - All generated palette and category sheets default to **1280px wide**. Cards,
   eleven-shade ramps, and interactive samples scale to fit that width.
 - A native UI example for **every selected role in each theme**: cards, actions, inputs,
@@ -103,8 +106,10 @@ replace those assignments with brand ramp shades in either theme.
 Every run adds new sheets/pages, preserving previous canvas work. Matching
 variables are updated without duplicates. Existing bound fills follow those
 updates; old text labels are generation snapshots. Failed canvas/prototype
-generation removes the partially generated category pages and restores the
-original page; variable writes already completed remain in the collection.
+generation removes the partially generated canvas output. Variable writes already
+completed remain in the collection. Figma enforces a page limit on Starter team
+files, which can prevent generation of the full category set.
+[Figma's page creation API](https://developers.figma.com/docs/plugins/api/properties/figma-createpage/).
 Unselecting advanced roles excludes them from subsequent generation; it does not
 delete roles or variables generated in earlier runs.
 
@@ -113,7 +118,7 @@ delete roles or variables generated in earlier runs.
 Install Node.js with npm and open a new terminal:
 
 ```sh
-npm install
+npm ci
 npm run build
 npm test
 npm run check:ui
@@ -137,11 +142,37 @@ Figma desktop verification is still required:
 5. Inspect the alias sources in both variable modes.
 6. Disable variable creation and confirm both visual themes still generate.
 
-Source entry points are `js/app.js`, `js/code.js`, `ui.html`, and `css/studio.css`.
-`samples/site.html` and `samples/tokens.css` preserve the supplied reference files.
-`samples/advanced-site.html` and `samples/advanced-tokens.css` preserve the advanced page.
-`node scripts/extract-site-theme.mjs` regenerates `js/site-theme.json` if that CSS
-changes. Theme fallback decisions live in `js/theme-defaults.js`.
-Sprint documents, `js/ss/`, and the old clipboard/default-semantic modules are
-historical references and are not active build inputs. Use Figma's assigned ID
-when registering/publishing the plugin.
+## Project structure
+
+| Path | Responsibility |
+| --- | --- |
+| `manifest.json` | Figma entry points, Design editor support, dynamic page access, and offline network policy. |
+| `js/figma/code.js` | Opens the iframe, receives generation requests, validates input, and reports progress and results. |
+| `js/figma/variable-engine.js` | Indexes local variables for each request and writes color values and Light/Dark aliases. |
+| `js/figma/canvas-engine.js` | Loads the canvas font, manages page creation and cleanup, and selects the finished board. |
+| `js/figma/canvas-nodes.js` | Shared node creation, Auto Layout, text, and paint binding. |
+| `js/figma/brand-board.js`, `category-sheet.js`, `sample-components.js` | Render the palette board, category sheets, and interactive component variants. |
+| `js/ui/`, `ui.html`, `css/studio.css` | Form state, editor markup and styles, browser previews, and iframe messaging. |
+| `js/palette-model.js`, `ramp-generator.js`, `color-engine.js` | Validate palette inputs, resolve semantic assignments, and generate ramps without document access. |
+| `js/semantic-roles.js`, `theme-defaults.js`, `sample-spec.js` | Define role defaults and sample appearance for both runtimes. |
+| `samples/`, `scripts/`, `test/` | Reference pages and CSS, asset generation, and verification. |
+
+Start with `js/figma/code.js` to follow a **Create in Figma** request. The browser
+and Figma sandbox share palette logic. The sandbox validates its own copy of each
+request before touching the document. The manifest enables dynamic page access.
+The runtime loads each generated page with `PageNode.loadAsync()` and reparents
+new nodes into it while the editor stays on the user's page. Figma injects the
+built HTML as `__html__`, and the iframe exchanges request and status objects
+with the sandbox through the Plugin UI API.
+[Dynamic page access](https://developers.figma.com/docs/plugins/migrating-to-dynamic-loading/).
+[Figma UI API](https://developers.figma.com/docs/plugins/api/figma-ui/).
+
+`PaletteVariables` owns the collection and variable indexes for one generation
+request. `SampleColors` indexes semantic roles once per resolved palette and is
+shared by the browser and sandbox. Renderers are functions that compose native
+nodes or DOM elements using that data.
+
+Run `node scripts/extract-site-theme.mjs` to regenerate `js/site-theme.json`
+when the reference CSS changes. `Documentation/` contains historical sprint notes
+whose file paths and examples may describe older versions. Register or publish
+with the ID Figma assigns to the plugin.

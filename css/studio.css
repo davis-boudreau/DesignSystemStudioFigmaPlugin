@@ -17,6 +17,17 @@ main { padding: 24px; }
 .role-ui-sample button, .role-ui-sample input { font: inherit; }
 .role-ui-sample > button { width: 100%; text-align: left; }
 .role-ui-sample input[type="text"] { background: inherit; color: inherit; border-color: currentColor; }
+.sample-checkbox { display: flex; align-items: center; gap: 8px; }
+.sample-checkbox input {
+    appearance: none; width: 18px; height: 18px; margin: 0; flex: none;
+    border: 1px solid; border-radius: 4px; display: grid; place-items: center;
+    line-height: 1;
+}
+.sample-checkbox input:checked::before { content: "✓"; }
+.sample-checkbox input:indeterminate::before { content: "−"; }
+.sample-status-icon { display: inline-block; margin-bottom: 4px; }
+.sample-property { margin-top: 6px; font: 11px ui-monospace, monospace; }
+.sample-label { margin-bottom: 4px; font-weight: 600; }
 @media (max-width: 800px) { .studio-layout { grid-template-columns: minmax(0, 1fr); } .site-preview-panel { position: static; } }
 h1 { margin: 0 0 8px; font-size: 22px; font-weight: 650; letter-spacing: -.5px; }
 h2 { margin: 0; font-size: 13px; font-weight: 650; }
@@ -43,13 +54,22 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--figma-color
 .hex { font-family: ui-monospace, monospace; }
 .preview-family { margin-top: 12px; }
 .preview-name { display: block; font-size: 11px; margin-bottom: 6px; }
-.preview-ramp { display: grid; grid-template-columns: repeat(11, minmax(112px, 1fr)); gap: 8px; }
+.preview-ramp { display: grid; grid-template-columns: repeat(11, minmax(132px, 1fr)); }
 .preview-shade { min-width: 0; text-align: center; }
-.shade-name, .shade-hex { display: block; margin-top: 6px; font: 10px/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
+.shade-name, .shade-hex, .shade-value { display: block; margin: 6px 4px 0; font: 10px/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
 .shade-name { color: var(--figma-color-text-secondary, #667085); }
 .brand-card, .semantic-card { min-width: 0; padding: 12px; border: 1px solid var(--figma-color-border, #e4e7ec); border-radius: 8px; }
 .brand-ramp { margin-top: 12px; overflow-x: auto; padding-bottom: 8px; }
 .brand-ramp .hint { margin-bottom: 0; }
+.brand-accents-heading { margin: 12px 0 6px; font-size: 11px; }
+.brand-accents {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    gap: 6px; padding: 0; margin: 0 0 12px; list-style: none;
+}
+.brand-accent { display: grid; gap: 2px; font-size: 10px; }
+.brand-accent-swatch {
+    height: 20px; border: 1px solid var(--figma-color-border, #d0d5dd); border-radius: 4px;
+}
 .shade-step { display: block; text-align: center; font-size: 9px; margin-top: 5px; color: var(--figma-color-text-secondary, #667085); }
 .semantic-heading { display: grid; grid-template-columns: 24px minmax(80px, 1fr) 65px 24px; align-items: center; gap: 8px; margin-bottom: 8px; }
 .semantic-chip { width: 24px; height: 24px; border: 1px solid var(--figma-color-border, #d0d5dd); border-radius: 4px; }
@@ -62,7 +82,9 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--figma-color
 .advanced-roles > .color-list { padding: 0 8px 8px; }
 .advanced-generation { margin: 0 10px 12px; font-size: 11px; }
 select:focus-visible { outline: 2px solid var(--figma-color-border-brand, #0d99ff); outline-offset: 2px; }
-.preview-swatch { height: 32px; border: 1px solid #00000014; border-radius: 3px; }
+.preview-swatch { height: 32px; }
+.preview-shade:first-child .preview-swatch { border-radius: 5px 0 0 5px; }
+.preview-shade:last-child .preview-swatch { border-radius: 0 5px 5px 0; }
 .preview-steps { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; color: var(--figma-color-text-secondary, #667085); }
 .checkbox { display: flex; gap: 8px; align-items: center; line-height: 1.5; }
 .checkbox input { margin: 0; accent-color: #0d99ff; }

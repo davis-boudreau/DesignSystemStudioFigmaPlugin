@@ -1,8 +1,8 @@
-import html from "../samples/site.html";
-import css from "../samples/tokens.css";
-import advancedHtml from "../samples/advanced-site.html";
-import advancedCss from "../samples/advanced-tokens.css";
-import { keyOf } from "./theme-defaults.js";
+import html from "../../samples/site.html";
+import css from "../../samples/tokens.css";
+import advancedHtml from "../../samples/advanced-site.html";
+import advancedCss from "../../samples/advanced-tokens.css";
+import { keyOf } from "../theme-defaults.js";
 
 export function previewValues(palette, theme) {
     const values = {};
@@ -36,20 +36,20 @@ export function mountSitePreview(iframe, current, selector) {
         .input[aria-invalid="true"]{background:var(--control-invalid-background);color:var(--control-invalid-text);border-color:var(--control-invalid-border)}
         .input::placeholder{color:var(--control-placeholder)}`;
     function load() {
-    const page = selector.value === "advanced" ? "advanced" : "basic";
-    const template = page === "advanced" ? advancedHtml : html;
-    const stylesheet = page === "advanced" ? advancedCss : css;
-    const bridge = `
-        window.addEventListener('message', event => {
-            if (event.source !== parent || event.data.type !== 'theme-preview') return;
-            document.documentElement.dataset.theme = event.data.theme.toLowerCase();
-            for (const [key,value] of Object.entries(event.data.values)) document.documentElement.style.setProperty(key,value);
-            parent.postMessage({type:'sample-theme-ready', page:${JSON.stringify(page)}, title:document.title, theme:event.data.theme, background:getComputedStyle(document.body).backgroundColor}, '*');
-        });
-        document.addEventListener('submit', event => { event.preventDefault(); });
-    `;
-    iframe.srcdoc = template.replace(/<link[^>]+href="tokens\.css"[^>]*>/, () => `<style>${stylesheet}\n${states}\n${controls}</style>`)
-        .replace('</body>', () => `<script>${bridge}</script></body>`);
+        const page = selector.value === "advanced" ? "advanced" : "basic";
+        const template = page === "advanced" ? advancedHtml : html;
+        const stylesheet = page === "advanced" ? advancedCss : css;
+        const bridge = `
+            window.addEventListener('message', event => {
+                if (event.source !== parent || event.data?.type !== 'theme-preview') return;
+                document.documentElement.dataset.theme = event.data.theme.toLowerCase();
+                for (const [key,value] of Object.entries(event.data.values)) document.documentElement.style.setProperty(key,value);
+                parent.postMessage({type:'sample-theme-ready', page:${JSON.stringify(page)}, title:document.title, theme:event.data.theme, background:getComputedStyle(document.body).backgroundColor}, '*');
+            });
+            document.addEventListener('submit', event => { event.preventDefault(); });
+        `;
+        iframe.srcdoc = template.replace(/<link[^>]+href="tokens\.css"[^>]*>/, () => `<style>${stylesheet}\n${states}\n${controls}</style>`)
+            .replace('</body>', () => `<script>${bridge}</script></body>`);
     }
     const update = () => {
         const value = current();

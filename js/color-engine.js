@@ -1,24 +1,4 @@
-/**
- * ============================================================
- * Design System Studio
- * Color Engine
- * ------------------------------------------------------------
- * Internal Source of Truth:
- *     OKLCH
- *
- * Supported Conversions:
- *     HEX
- *     RGB
- *     OKLCH
- *
- * References:
- *     CSS Color Module Level 4
- *     Tailwind CSS v4
- *     Bjorn Ottosson's OKLab / OKLCH
- *
- * ============================================================
- */
-
+/** Converts between HEX, byte-based sRGB, and OKLab/OKLCH for palette ramps. */
 export class ColorEngine {
 
     /**
@@ -207,6 +187,7 @@ export class ColorEngine {
     static clampChroma(color) {
         const mapped = { L: Math.max(0, Math.min(1, color.L)), C: color.C < 1e-7 ? 0 : color.C, H: color.H };
         if (this.isWithinSRGB(mapped)) return mapped;
+        // Find the highest displayable chroma while preserving lightness and hue.
         let low = 0, high = mapped.C;
         for (let i = 0; i < 24; i++) {
             const C = (low + high) / 2;

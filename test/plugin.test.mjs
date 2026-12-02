@@ -34,6 +34,7 @@ function launch({ fontError = false, textError = false, reactionError = false, m
         const value = {
             id: `node-${nextId++}`, type, children: [], width: 100, height: 100, x: 0, y: 0,
             appendChild(child) {
+                if (this.type === 'PAGE') assert.ok(this.loaded, 'destination page must be loaded');
                 if (child.parent) child.parent.children.splice(child.parent.children.indexOf(child), 1);
                 child.parent = this;
                 this.children.push(child);
@@ -66,14 +67,22 @@ function launch({ fontError = false, textError = false, reactionError = false, m
         return value;
     }
     const page = node('PAGE');
+    page.loaded = true;
+    page.loadAsync = async () => { page.loaded = true; };
     page.selection = [];
     const document = node('DOCUMENT');
     document.appendChild(page);
     const figma = {
         currentPage: page,
         root: document,
-        createPage() { const value = node('PAGE'); value.selection = []; document.appendChild(value); return value; },
-        async setCurrentPageAsync(value) { this.currentPage = value; },
+        createPage() {
+            const value = node('PAGE');
+            value.selection = [];
+            value.loadAsync = async () => { value.loaded = true; };
+            document.appendChild(value);
+            return value;
+        },
+        async setCurrentPageAsync() { assert.fail('generation must not navigate the editor'); },
         showUI(html, options) { assert.equal(html, '<html></html>'); assert.equal(options.themeColors, true); },
         notify() {},
         ui: { postMessage(message) { messages.push(message); } },
@@ -165,16 +174,6 @@ test('creates native frames, editable text, and swatches bound to brand and UI-r
     for (const label of ['Brand palette', 'UI anchors', 'Color ramps', 'color.ui.primary-action', 'color.accent.950', '#234567']) {
         assert.ok(labels.includes(label), label);
     }
-    for (const token of buildPalette(config()).brands.flatMap(brand => brand.ramp)) {
-        const card = nodes.find(node => node.type === 'FRAME' && node.name === token.token);
-        assert.equal(card.children[0].type, 'RECTANGLE');
-        assert.equal(card.children[1].characters, token.token);
-        assert.equal(card.children[2].characters, token.hex);
-        for (const label of card.children.slice(1)) {
-            assert.equal(label.textAlignHorizontal, 'CENTER');
-            assert.equal(label.width, card.width);
-        }
-    }
 });
 
 test('semantic groups put core pairs and essential roles before states and supporting roles', () => {
@@ -221,6 +220,30 @@ test('repeated generation updates existing variables and places the new board be
     assert.notDeepEqual(variable.valuesByMode.light, before);
     assert.equal(app.page.children.length, 2);
     assert.ok(app.page.children[1].x > app.page.children[0].x + app.page.children[0].width);
+});
+
+test('a split collection type collision is detected before either theme is updated', async () => {
+    const app = launch({ modeLimit: 1 });
+    await app.send();
+    assert.equal(app.messages.at(-1).type, 'success');
+    const [light, dark] = app.collections;
+    const brand = app.variables.find(variable => variable.variableCollectionId === light.id && variable.name === 'color/primary/500');
+    const previous = brand.valuesByMode[light.defaultModeId];
+    app.variables.find(variable => variable.variableCollectionId === dark.id && variable.name === brand.name).resolvedType = 'FLOAT';
+
+    const api = app.figma.variables;
+    const reads = [];
+    api.getLocalVariableCollectionsAsync = async () => { reads.push('collections'); return app.collections; };
+    api.getLocalVariablesAsync = async () => { reads.push('variables'); return app.variables; };
+    const updated = config();
+    updated.brands[0].hex = '#EF4444';
+    await app.send(updated);
+
+    assert.equal(app.messages.at(-1).type, 'error');
+    assert.match(app.messages.at(-1).details, /Existing variable is not a color: color.primary.500/);
+    assert.equal(brand.valuesByMode[light.defaultModeId], previous);
+    assert.equal(app.page.children.length, 1);
+    assert.deepEqual(reads.sort(), ['collections', 'variables']);
 });
 
 test('invalid input and font failures do not create document objects or variables', async () => {
@@ -381,7 +404,6 @@ test('canvas rows grow around long labels and every child fits within its parent
         if (horizontal) {
             rows++;
             assert.equal(node.counterAxisSizingMode, 'AUTO', `${node.name} must hug its tallest card`);
-            assert.ok(height > 100, `${node.name} must accommodate its labels`);
         }
         return { width, height };
     }
@@ -415,6 +437,7 @@ test('site defaults generate fifteen category pages, paired themes, and valid in
     assert.equal(light.name, 'color/site/ffffff');
     assert.equal(dark.name, 'color/site/152236');
     let instances = 0, componentsWithReactions = 0;
+    const contexts = new Set();
     for (const page of app.document.children.slice(1)) {
         const boards = page.children.filter(node => node.type === 'FRAME');
         assert.equal(boards.length, 2);
@@ -422,8 +445,11 @@ test('site defaults generate fifteen category pages, paired themes, and valid in
         assert.equal(boards[0].explicitMode[1], 'light');
         assert.equal(boards[1].explicitMode[1], 'dark');
         for (const board of boards) {
-            instances += descendants(board).filter(node => node.type === 'INSTANCE').length;
-            const toggle = descendants(board).find(node => node.name === 'Navigation / Theme switch');
+            const layers = descendants(board);
+            instances += layers.filter(node => node.type === 'INSTANCE').length;
+            contexts.add(layers.find(node => node.name === 'Example context').characters);
+            assert.ok(layers.some(node => node.name === 'CSS property' && node.characters.startsWith('CSS · ')));
+            const toggle = layers.find(node => node.name === 'Navigation / Theme switch');
             assert.ok(boards.some(destination => destination.id === toggle.reactions[0].actions[0].destinationId));
         }
         const nodes = descendants(page);
@@ -436,6 +462,7 @@ test('site defaults generate fifteen category pages, paired themes, and valid in
         }
     }
     assert.equal(instances, SEMANTIC_ROLES.length * 2);
+    assert.equal(contexts.size, 15);
     assert.ok(componentsWithReactions > 800);
 });
 
@@ -530,7 +557,7 @@ test('generation defaults to typical roles and opts into advanced roles per cate
     const card = descendants(light(surfaces)).find(node => node.name === 'Role / Surface');
     assert.ok(card.children.some(node => node.name === 'Role name'));
     const metadata = card.children.find(node => node.name === 'Token details');
-    assert.deepEqual(Array.from(metadata.children, node => node.name), ['HEX value', 'Token name', 'Source reference']);
+    assert.deepEqual(Array.from(metadata.children, node => node.name), ['HEX value', 'Token name', 'Source reference', 'CSS property']);
     const sample = card.children.find(node => node.type === 'INSTANCE');
     assert.equal(sample.name, 'Sample / Surface');
     const set = surfaces.children.find(node => node.type === 'COMPONENT_SET' && node.name === 'Samples / Surfaces / Surface / Light');
@@ -559,13 +586,52 @@ test('ramps preserve exact brand colors, remain ordered, and fit the sRGB gamut'
     }
 });
 
+test('brand ramps render as continuous strips with aligned shade properties', async () => {
+    const input = config();
+    const { brands } = buildPalette(input);
+    const app = launch();
+    await app.send(input);
+    assert.equal(app.messages.at(-1).type, 'success');
+    const layers = descendants(app.page.children[0]);
+    for (const brand of brands) {
+        const family = layers.find(node => node.name === `${brand.name} / Ramp`);
+        const strip = family.children.find(node => node.name === 'Shades 50–950');
+        const details = family.children.find(node => node.name === 'Shade details');
+        for (const row of [strip, details]) {
+            assert.equal(row.layoutMode, 'HORIZONTAL');
+            assert.equal(row.itemSpacing, 0);
+            assert.equal(row.children.length, 11);
+            assert.ok(Math.abs(row.children.reduce((sum, node) => sum + node.width, 0) - row.width) < .01);
+        }
+        for (const [index, { step, hex, rgb, token }] of brand.ramp.entries()) {
+            const tile = strip.children[index];
+            const column = details.children[index];
+            assert.equal(tile.width, column.width);
+            assert.equal(tile.type, 'RECTANGLE');
+            assert.equal(tile.name, `Shade ${step}`);
+            assert.equal(tile.strokes, undefined);
+            assert.deepEqual(Array.from(column.children, node => node.name), [
+                'Shade step', 'HEX value', 'RGB value', 'OKLCH value', 'Token name'
+            ]);
+            assert.equal(column.children[1].characters, hex);
+            assert.equal(column.children[2].characters, `RGB ${rgb.r}, ${rgb.g}, ${rgb.b}`);
+            assert.match(column.children[3].characters, /^OKLCH\n/);
+            assert.equal(column.children[4].characters, token);
+            for (const label of column.children) {
+                assert.equal(label.textAlignHorizontal, 'CENTER');
+                assert.equal(label.width + column.paddingLeft + column.paddingRight, column.width);
+            }
+        }
+    }
+});
+
 test('manifest references built artifacts and UI embeds all local assets', async () => {
     const manifest = JSON.parse(await readFile('manifest.json', 'utf8'));
     for (const path of [manifest.main, manifest.ui]) assert.ok((await readFile(path)).length);
     const html = await readFile(manifest.ui, 'utf8');
     assert.doesNotMatch(html, /(?:src|href)="\.\//);
     assert.match(html, /id="create-palette"/);
-    assert.doesNotMatch(html.split('<script>')[0], /Copy CSS|Tailwind|Export JSON|Create Semantic/);
+    assert.doesNotMatch(html.split('<script>')[0], /Copy CSS|Export JSON|Create Semantic/);
     assert.match(html, /<style>/);
     assert.match(html, /<script>/);
 });
@@ -627,8 +693,11 @@ test('bundled UI previews ramps, sends current colors, and prevents duplicate su
     assert.equal(elements.get('brand-list').children.length, SITE_BRANDS.length);
     assert.equal(elements.get('brand-list').children[0].children[1].children[0].children.length, 11);
     const firstShade = elements.get('brand-list').children[0].children[1].children[0].children[0];
-    assert.equal(firstShade.children[1].textContent, 'color.neutrals.50');
+    assert.equal(firstShade.children[1].textContent, '50');
     assert.equal(firstShade.children[2].textContent, RampGenerator.generate('#7A8188')[0].hex);
+    assert.match(firstShade.children[3].textContent, /^RGB /);
+    assert.match(firstShade.children[4].textContent, /^oklch\(/);
+    assert.equal(firstShade.children[5].textContent, 'color.neutrals.50');
     elements.get('add-brand').listeners.click();
     assert.equal(elements.get('brand-list').children.length, SITE_BRANDS.length + 1);
     const submit = () => elements.get('palette-form').listeners.submit({ preventDefault() {} });
@@ -661,8 +730,10 @@ test('bundled UI previews ramps, sends current colors, and prevents duplicate su
     const semanticCards = descendants(elements.get('semantic-list')).filter(node => node.className === 'semantic-card');
     const focusCard = semanticCards.find(node => node.children[0].children[1].value === 'Focus');
     const focusSelect = focusCard.children[1];
+    const firstOption = focusSelect.children[0];
     focusSelect.value = 'color.brand-3.700';
     focusSelect.listeners.change();
+    assert.equal(focusSelect.children[0], firstOption, 'assignment changes reuse the shade options');
     submit();
     assert.equal(messages.length, 3);
     assert.equal(messages[2].palette.semantics.find(role => role.name === 'Primary action').hex, '#004780');

@@ -1,7 +1,7 @@
-import { buildPalette, buildGenerationPalette } from "./palette-model.js";
-import { MAX_SEMANTIC_ROLES, isAdvancedRole } from "./semantic-roles.js";
-import { SITE_BRANDS, SITE_DEFAULTS, SITE_SOURCES } from "./theme-defaults.js";
-import { sampleSpec, interactionSpec } from "./sample-spec.js";
+import { buildFoundation, buildGenerationPalette, resolvePalette } from "../palette-model.js";
+import { MAX_SEMANTIC_ROLES, isAdvancedRole } from "../semantic-roles.js";
+import { SITE_BRANDS, SITE_BRAND_REFERENCES, SITE_DEFAULTS, THEMES } from "../theme-defaults.js";
+import { SampleColors, sampleContext, sampleSpec, sampleProperty, interactionSpec } from "../sample-spec.js";
 import { mountSitePreview } from "./site-preview.js";
 
 const brands = [], roles = [];
@@ -9,6 +9,8 @@ const roleGroups = new Map();
 let busy = false;
 let theme = "Light";
 let previewState = null;
+let foundation;
+let foundationKey;
 let updateSite = () => {};
 const byId = id => document.getElementById(id);
 
@@ -47,18 +49,22 @@ function removeButton(label, action) {
     return button;
 }
 
-function foundation() {
-    return buildPalette({ name: byId("palette-name").value, brands: brands.map(row => ({ name: row.name.value, hex: row.hex.value })) });
-}
-
-function paletteInput() {
+function foundationInput() {
     return {
-        ...foundation(),
-        semantics: roles.map(row => ({ name: row.name.value, sourceLight: row.sources.Light, sourceDark: row.sources.Dark, group: row.group, advanced: row.advanced }))
+        name: byId("palette-name").value,
+        brands: brands.map(row => ({ name: row.name.value, hex: row.hex.value }))
     };
 }
 
-function readPalette() { return buildPalette(paletteInput()); }
+function roleAssignments() {
+    return roles.map(row => ({
+        name: row.name.value,
+        sourceLight: row.sources.Light,
+        sourceDark: row.sources.Dark,
+        group: row.group,
+        advanced: row.advanced
+    }));
+}
 
 function renderRamp(root, brand) {
     root.replaceChildren();
@@ -68,11 +74,29 @@ function renderRamp(root, brand) {
         const swatch = element("div", "preview-swatch");
         swatch.style.background = token.hex;
         swatch.title = `${brand.name} ${token.step}: ${token.hex}`;
-        item.append(swatch, element("span", "shade-name", token.token),
-            element("span", "shade-hex", token.hex), element("span", "shade-step", token.step === 500 ? "500 · Brand" : String(token.step)));
+        const { r, g, b } = token.rgb;
+        item.append(swatch,
+            element("span", "shade-step", token.step === 500 ? "500 · Brand" : String(token.step)),
+            element("span", "shade-hex", token.hex),
+            element("span", "shade-value", `RGB ${r}, ${g}, ${b}`),
+            element("span", "shade-value", token.oklchString),
+            element("span", "shade-name", token.token));
         ramp.appendChild(item);
     }
     root.append(ramp, element("p", "hint", "500 preserves your brand color"));
+}
+
+function renderBrandAccents() {
+    const list = byId("brand-accents");
+    for (const { cssName, name, hex } of SITE_BRAND_REFERENCES) {
+        if (!cssName.startsWith("--brand-accent-")) continue;
+        const item = element("li", "brand-accent");
+        const swatch = element("span", "brand-accent-swatch");
+        swatch.style.backgroundColor = hex;
+        swatch.setAttribute("aria-hidden", "true");
+        item.append(swatch, element("span", "", name), element("code", "", hex));
+        list.appendChild(item);
+    }
 }
 
 function refresh() {
@@ -82,43 +106,38 @@ function refresh() {
         row.select.required = included;
     }
     try {
-        const palette = foundation();
+        // Role edits and theme switches reuse the same ramps.
+        const candidate = foundationInput();
+        const key = JSON.stringify(candidate);
+        if (key !== foundationKey) {
+            foundation = buildFoundation(candidate);
+            foundationKey = key;
+        }
         // Keep semantic assignments attached when a brand is renamed.
         brands.forEach((row, index) => {
-            const key = palette.brands[index].key;
+            const key = foundation.brands[index].key;
             if (row.key && row.key !== key) {
                 const previous = `color.${row.key}.`;
                 for (const role of roles) {
-                    for (const mode of ["Light", "Dark"]) {
+                    for (const mode of THEMES) {
                         if (role.sources[mode].startsWith(previous)) role.sources[mode] = `color.${key}.${role.sources[mode].slice(previous.length)}`;
                     }
                 }
             }
             row.key = key;
         });
-        const sources = new Map([...SITE_SOURCES, ...palette.brands.flatMap(brand => brand.ramp.map(token => [token.token, token]))]);
-        brands.forEach((row, index) => renderRamp(row.preview, palette.brands[index]));
+        const { sources } = foundation;
+        brands.forEach((row, index) => {
+            const brand = foundation.brands[index];
+            if (row.renderedBrand === brand) return;
+            renderRamp(row.preview, brand);
+            row.renderedBrand = brand;
+        });
         for (const row of roles) {
-            row.select.replaceChildren();
-            const placeholder = element("option", "", "Choose a ramp shade…");
-            placeholder.value = "";
-            placeholder.disabled = true;
-            row.select.appendChild(placeholder);
-            const siteDefault = row.defaults[theme];
-            if (siteDefault && sources.has(siteDefault)) {
-                const option = element("option", "", `Site default · ${sources.get(siteDefault).hex}`);
-                option.value = siteDefault;
-                row.select.appendChild(option);
-            }
-            for (const brand of palette.brands) {
-                const group = element("optgroup");
-                group.label = brand.name;
-                for (const token of brand.ramp) {
-                    const option = element("option", "", `${brand.name} / ${token.step} · ${token.hex}`);
-                    option.value = token.token;
-                    group.appendChild(option);
-                }
-                row.select.appendChild(group);
+            if (row.optionBrands !== foundation.brands || row.optionTheme !== theme) {
+                renderShadeOptions(row, foundation, theme);
+                row.optionBrands = foundation.brands;
+                row.optionTheme = theme;
             }
             const selected = sources.get(row.sources[theme]);
             row.select.value = selected ? row.sources[theme] : "";
@@ -126,10 +145,10 @@ function refresh() {
             row.hex.textContent = selected ? selected.hex : "Select a shade";
             row.chip.setAttribute("aria-label", selected ? `${row.name.value}: ${selected.hex}` : "Unassigned color");
         }
-        const complete = readPalette();
+        const complete = resolvePalette(foundation, roleAssignments());
         previewState = { palette: complete, theme };
-        const samples = new Map(complete.semantics.map(role => [role.name, role]));
-        for (const row of roles) renderSample(row, samples.get(row.name.value.trim()), complete);
+        const colors = new SampleColors(complete.semantics);
+        for (const row of roles) renderSample(row, colors.role(row.name.value.trim()), colors, theme);
         updateSite();
         const selected = roles.filter(row => !row.advanced || roleGroups.get(row.group).includeAdvanced.checked).length;
         if (!busy) setStatus(`${complete.brands.length} ramps · ${selected} of ${complete.semantics.length} roles selected for Figma`);
@@ -138,7 +157,31 @@ function refresh() {
     }
 }
 
-function addBrand(name, hex) {
+function renderShadeOptions(row, { brands, sources }, theme) {
+    row.select.replaceChildren();
+    const placeholder = element("option", "", "Choose a ramp shade…");
+    placeholder.value = "";
+    placeholder.disabled = true;
+    row.select.appendChild(placeholder);
+    const siteDefault = row.defaults[theme];
+    if (siteDefault && sources.has(siteDefault)) {
+        const option = element("option", "", `Site default · ${sources.get(siteDefault).hex}`);
+        option.value = siteDefault;
+        row.select.appendChild(option);
+    }
+    for (const brand of brands) {
+        const group = element("optgroup");
+        group.label = brand.name;
+        for (const token of brand.ramp) {
+            const option = element("option", "", `${brand.name} / ${token.step} · ${token.hex}`);
+            option.value = token.token;
+            group.appendChild(option);
+        }
+        row.select.appendChild(group);
+    }
+}
+
+function addBrand(name, hex, update = true) {
     if (brands.length >= 12) return setStatus("Use up to 12 brand colors.", true);
     const container = element("div", "brand-card");
     const controls = element("div", "color-row");
@@ -156,7 +199,10 @@ function addBrand(name, hex) {
     picker.addEventListener("input", () => { hexInput.value = picker.value.toUpperCase(); refresh(); });
     hexInput.addEventListener("input", () => {
         if (/^#[0-9a-f]{6}$/i.test(hexInput.value)) picker.value = hexInput.value;
-        preview.replaceChildren();
+        if (row.renderedBrand?.hex !== hexInput.value.toUpperCase()) {
+            preview.replaceChildren();
+            row.renderedBrand = undefined;
+        }
         refresh();
     });
     nameInput.addEventListener("input", refresh);
@@ -168,7 +214,7 @@ function addBrand(name, hex) {
     container.append(controls, preview);
     byId("brand-list").appendChild(container);
     brands.push(row);
-    refresh();
+    if (update) refresh();
 }
 
 function addRole(name, source = "", group = "Custom", update = true, darkSource = source) {
@@ -202,7 +248,8 @@ function addRole(name, source = "", group = "Custom", update = true, darkSource 
     select.required = true;
     select.setAttribute("aria-label", "Source ramp shade");
     const sample = element("div", "role-ui-sample");
-    const row = { container, name: nameInput, select, chip, hex, sources: { Light: source, Dark: darkSource }, defaults: { Light: source, Dark: darkSource }, sample, group, advanced: isAdvancedRole({ name, group }) };
+    const property = element("div", "sample-property");
+    const row = { container, name: nameInput, select, chip, hex, sources: { Light: source, Dark: darkSource }, defaults: { Light: source, Dark: darkSource }, sample, property, group, advanced: isAdvancedRole({ name, group }) };
     for (const control of [nameInput, select]) control.addEventListener("invalid", () => {
         roleGroups.get(group).details.open = true;
         if (row.advanced) roleGroups.get(group).advanced.open = true;
@@ -215,7 +262,7 @@ function addRole(name, source = "", group = "Custom", update = true, darkSource 
         updateGroup(group);
         refresh();
     }));
-    container.append(controls, select, sample);
+    container.append(controls, select, sample, property);
     roleGroups.get(group)[row.advanced ? "advancedList" : "list"].appendChild(container);
     roles.push(row);
     updateGroup(group);
@@ -223,9 +270,10 @@ function addRole(name, source = "", group = "Custom", update = true, darkSource 
     if (update) refresh();
 }
 
-function renderSample(row, role, palette) {
-    const spec = sampleSpec(role, palette, theme);
+function renderSample(row, role, colors, theme) {
+    const spec = sampleSpec(role, colors, theme);
     const sample = row.sample;
+    row.property.textContent = `CSS · ${sampleProperty(spec)}`;
     sample.replaceChildren();
     sample.style.background = spec.background.hex;
     sample.style.color = spec.foreground.hex;
@@ -239,8 +287,14 @@ function renderSample(row, role, palette) {
     content.style.background = spec.background.hex;
     content.style.color = spec.foreground.hex;
     content.style.borderColor = spec.border.hex;
-    if (spec.kind === "input") content.placeholder = "you@example.com";
-    if (spec.kind === "checkbox") content.checked = spec.checked;
+    if (spec.kind === "input") {
+        sample.append(element("div", "sample-label", spec.label));
+        content.placeholder = "name@example.com";
+    }
+    if (spec.kind === "checkbox") {
+        content.checked = spec.checked;
+        content.indeterminate = spec.indeterminate;
+    }
     if (spec.kind === "link") content.style.textDecoration = "underline";
     const apply = value => {
         content.style.background = value.background.hex;
@@ -248,11 +302,13 @@ function renderSample(row, role, palette) {
         content.style.borderColor = value.border.hex;
     };
     if (!spec.disabled) {
-        content.addEventListener("pointerenter", () => apply(interactionSpec(role, palette, theme, "hover")));
+        content.addEventListener("pointerenter", () => apply(interactionSpec(role, colors, theme, "hover")));
         content.addEventListener("pointerleave", () => apply(spec));
-        content.addEventListener("pointerdown", () => apply(interactionSpec(role, palette, theme, "active")));
-        content.addEventListener("pointerup", () => apply(interactionSpec(role, palette, theme, "hover")));
-        content.addEventListener("focus", () => { content.style.outline = `3px solid ${palette.semantics.find(value => value.name === "Focus")?.[theme === "Dark" ? "hexDark" : "hex"] ?? spec.border.hex}`; });
+        content.addEventListener("pointerdown", () => apply(interactionSpec(role, colors, theme, "active")));
+        content.addEventListener("pointerup", () => apply(interactionSpec(role, colors, theme, "hover")));
+        const focus = colors.role("Focus");
+        const outline = focus?.name === "Focus" ? colors.color("Focus", theme).hex : spec.border.hex;
+        content.addEventListener("focus", () => { content.style.outline = `3px solid ${outline}`; });
         content.addEventListener("blur", () => { content.style.outline = ""; });
     }
     content.addEventListener("click", () => {
@@ -262,15 +318,27 @@ function renderSample(row, role, palette) {
             body.textContent = expanded ? spec.body : `${role.name}: ${theme === "Dark" ? role.hexDark : role.hex} — this sample follows your assigned color.`;
         }
     });
-    const body = element("div", "", spec.kind === "checkbox" ? spec.label : spec.body);
-    sample.append(content, body);
+    const body = element("div", "", spec.body);
+    if (spec.kind === "checkbox") {
+        const label = element("label", "sample-checkbox");
+        label.append(content, element("span", "", spec.label));
+        sample.append(label, body);
+    } else {
+        if (spec.kind === "alert") {
+            const icon = element("span", "sample-status-icon", "●");
+            icon.style.color = spec.accent.hex;
+            icon.setAttribute("aria-hidden", "true");
+            sample.append(icon);
+        }
+        sample.append(content, body);
+    }
 }
 
 function updateGroup(group) {
-    const entries = roles.filter(row => row.group === group);
-    const advancedCount = entries.filter(row => row.advanced).length;
     const section = roleGroups.get(group);
-    section.summary.textContent = `${group} (${entries.length})`;
+    const advancedCount = section.advancedList.children.length;
+    const count = section.list.children.length + advancedCount;
+    section.summary.textContent = `${group} (${count}) · ${sampleContext(group)}`;
     section.advancedSummary.textContent = `Advanced roles (${advancedCount})`;
     section.advanced.hidden = advancedCount === 0;
 }
@@ -293,10 +361,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (busy) return;
         try {
             const includeAdvancedGroups = [...roleGroups].filter(([, group]) => group.includeAdvanced.checked).map(([name]) => name);
-            const palette = buildGenerationPalette({ ...paletteInput(), includeAdvancedGroups });
+            const palette = buildGenerationPalette({ ...foundationInput(), semantics: roleAssignments(), includeAdvancedGroups });
             palette.includeAdvancedGroups = includeAdvancedGroups;
             setBusy(true);
             setStatus("Creating frames, swatches, and semantic colours…");
+            // Figma forwards the pluginMessage payload to the main sandbox.
             parent.postMessage({ pluginMessage: {
                 type: "create-palette", palette, createVariables: byId("create-variables").checked
             } }, "*");
@@ -312,7 +381,8 @@ document.addEventListener("DOMContentLoaded", () => {
         setBusy(false);
         setStatus([message.message, message.details].filter(Boolean).join(": "), message.type === "error");
     };
-    for (const [name, hex] of SITE_BRANDS) addBrand(name, hex);
+    renderBrandAccents();
+    for (const [name, hex] of SITE_BRANDS) addBrand(name, hex, false);
     for (const role of SITE_DEFAULTS) {
         addRole(role.name, role.sourceLight, role.group, false, role.sourceDark);
     }

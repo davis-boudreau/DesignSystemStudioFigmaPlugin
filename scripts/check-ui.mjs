@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { SITE_BRANDS } from '../js/theme-defaults.js';
+import { SITE_BRANDS, SITE_BRAND_REFERENCES } from '../js/theme-defaults.js';
 
 const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].filter(Boolean);
 let executable;
@@ -49,6 +49,12 @@ try {
     }
     assert.ok(ready, 'All role controls rendered');
     assert.equal(await evaluate("document.querySelector('#brand-list').children.length"), SITE_BRANDS.length);
+    const accentReferences = SITE_BRAND_REFERENCES.filter(({ cssName }) => cssName.startsWith('--brand-accent-'));
+    const visibleAccents = await evaluate(`Array.from(document.querySelectorAll('#brand-accents li'), item => ({
+        hex: item.querySelector('code').textContent,
+        visible: item.firstElementChild.getBoundingClientRect().height > 0
+    }))`);
+    assert.deepEqual(visibleAccents, accentReferences.map(({ hex }) => ({ hex, visible: true })));
     assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
     await evaluate("window.previewReports=[]; addEventListener('message',event=>{if(event.data?.type==='sample-theme-ready') previewReports.push(event.data)}); document.querySelector('#edit-theme').dispatchEvent(new Event('change'))");
     for (let i = 0; i < 100; i++) { if (await evaluate('previewReports.length > 0')) break; await sleep(100); }

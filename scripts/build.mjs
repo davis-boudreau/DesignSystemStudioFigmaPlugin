@@ -1,12 +1,14 @@
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { extractPreviewAssets } from './extract-preview-assets.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 process.chdir(root);
+await extractPreviewAssets();
 
 // Figma loads a standalone sandbox script and a self-contained iframe.
-const bundle = { absWorkingDir: root, bundle: true, write: false, format: 'iife', target: 'es2017' };
+const bundle = { absWorkingDir: root, bundle: true, write: false, format: 'iife', target: 'es2017', loader: { '.html':'text', '.css':'text' } };
 const [main, ui, css, template] = await Promise.all([
   build({ ...bundle, entryPoints: ['js/figma/code.js'] }),
   build({
@@ -34,3 +36,12 @@ await Promise.all([
   writeFile('dist/ui.html', html)
 ]);
 console.log('Built dist/code.js and dist/ui.html. Import manifest.json in Figma.');
+
+// A standalone development copy of the mini site, sharing the same semantic tree.
+const [{ buildPalette }, { SITE_BRANDS, SITE_DEFAULTS }, { componentRecipe, componentDocument }, siteCSS] = await Promise.all([
+  import('../js/palette-model.js'), import('../js/theme-defaults.js'), import('../js/component-recipes.js'), readFile('samples/mobile-site.css','utf8')
+]);
+const palette = buildPalette({name:'Everyday Studio', brands:SITE_BRANDS.map(([name,hex])=>({name,hex})), semantics:SITE_DEFAULTS});
+const siteRecipe = componentRecipe(palette,palette.semantics.find(role=>role.name==='Surface'),'Light',{site:true,siteCSS});
+const siteHTML = componentDocument(siteRecipe).replace(/<style>[\s\S]*?<\/style>/, '<link rel="stylesheet" href="mobile-site-tokens.css"><link rel="stylesheet" href="mobile-site.css">');
+await Promise.all([writeFile('samples/mobile-site.html',siteHTML),writeFile('samples/mobile-site-tokens.css',siteRecipe.siteBaseCSS + '\n' + siteRecipe.buttonCSS)]);

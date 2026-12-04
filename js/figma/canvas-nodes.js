@@ -1,10 +1,13 @@
 import { toFigmaColor } from "./variable-engine.js";
+import { MOBILE_WIDTH } from "../limits.js";
 
-export const PADDING = 48;
-export const WIDTH = 1280;
+export const PADDING = 16;
+export const WIDTH = MOBILE_WIDTH;
 export const CONTENT = WIDTH - PADDING * 2;
-export const CARD_WIDTH = (CONTENT - 24 * 2) / 3;
+export const CARD_WIDTH = CONTENT;
 export const FONT = { family: "Inter", style: "Regular" };
+export let TEXT_LINE_HEIGHT = 150;
+export function configureTypography(settings) { FONT.family=settings?.fontFamily ?? "Inter"; TEXT_LINE_HEIGHT=(settings?.lineHeight ?? 1.5)*100; }
 
 export function paint(hex, variable) {
     const fill = { type: "SOLID", color: toFigmaColor(hex) };
@@ -34,6 +37,8 @@ export function frame(parent, name, direction, width, spacing = 12) {
     parent.appendChild(node);
     node.name = name;
     stack(node, direction, width, spacing);
+    if (parent.layoutMode === "VERTICAL") node.layoutAlign = "STRETCH";
+    if (parent.layoutMode === "HORIZONTAL") node.layoutGrow = 1;
     node.primaryAxisAlignItems = "MIN";
     node.counterAxisAlignItems = "MIN";
     node.fills = [];
@@ -49,13 +54,14 @@ export function text(parent, content, size = 14, width = CONTENT, fill = DEFAULT
     // The caller loads FONT with loadFontAsync before writing text properties.
     node.fontName = FONT;
     node.fontSize = size;
-    node.lineHeight = { unit: "PERCENT", value: 150 };
+    node.lineHeight = { unit: "PERCENT", value: TEXT_LINE_HEIGHT };
     node.resize(width, 24);
     // Keep the requested width and let Figma grow the height when text wraps.
     node.textAutoResize = "HEIGHT";
     node.characters = content;
     node.name = name;
     node.fills = [fill];
+    if (parent.layoutMode === "VERTICAL") node.layoutAlign = "STRETCH";
     return node;
 }
 

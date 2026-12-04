@@ -12,7 +12,10 @@ export const SITE_BRAND_REFERENCES = Object.entries(site.Light)
 export const SITE_BRANDS = [
     ["Neutrals", site.Light["neutral-500"]],
     ["Brand 1", site.Light["brand-blue"]],
-    ["Brand 2", site.Light["brand-dark-grey"]]
+    ["Brand 2", site.Light["brand-dark-grey"]],
+    ...SITE_BRAND_REFERENCES
+        .filter(({ cssName }) => !["--brand-blue", "--brand-dark-grey"].includes(cssName))
+        .map(({ name, hex }) => [name, hex])
 ];
 export const keyOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const siteToken = hex => `color.site.${hex.slice(1).toLowerCase()}`;

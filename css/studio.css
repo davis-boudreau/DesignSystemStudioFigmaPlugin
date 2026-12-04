@@ -10,8 +10,30 @@ body { margin: 0; }
 main { padding: 24px; }
 .studio-layout { display: grid; grid-template-columns: 480px minmax(0, 1fr); gap: 24px; align-items: start; }
 .site-preview-panel { position: sticky; top: 16px; }
-.preview-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-#site-preview { width: 100%; height: 680px; border: 1px solid var(--figma-color-border, #d0d5dd); border-radius: 12px; background: white; }
+.config-section { border:1px solid var(--figma-color-border,#d0d5dd); border-radius:10px; margin-block:12px; }
+.config-section > summary { padding:14px; font-weight:700; cursor:pointer; }
+.config-content { padding:0 14px 16px; }
+.settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-block:16px; }
+.config-content .checkbox { margin-block:12px; }
+.config-content > button { min-height:40px; inline-size:100%; }
+@media (max-width:380px) { .settings-grid { grid-template-columns:minmax(0,1fr); } }
+.preview-toolbar { display: grid; gap: 12px; margin-bottom: 12px; }
+#component-preview { width: 100%; height: 440px; border: 1px solid var(--figma-color-border, #d0d5dd); border-radius: 12px; background: white; }
+.role-shades { margin-top: 8px; }
+.role-shades summary { cursor: pointer; padding: 8px 0; font-size: 11px; }
+.role-shades select { margin-bottom: 4px; }
+.role-ramp-list { max-height: 300px; overflow: auto; margin-top: 8px; }
+.role-ramp-family { margin-bottom: 10px; }
+.role-ramp-name { margin-bottom: 4px; font-size: 11px; }
+.role-ramp-steps { display: grid; grid-template-columns: repeat(11, minmax(32px, 1fr)); }
+.role-ramp-step { padding: 10px 0; border-radius: 0; border: 0; font-size: 9px; }
+.role-ramp-step[aria-pressed="true"] { outline: 2px solid var(--figma-color-border-brand, #0d99ff); outline-offset: -2px; }
+.semantic-card[data-selected="true"], .brand-card[data-selected="true"] { border-color: var(--figma-color-border-brand, #0d99ff); }
+.semantic-heading input, .color-row input[aria-label="Brand name"] { cursor: pointer; }
+.component-source { margin-top: 12px; border: 1px solid var(--figma-color-border, #d0d5dd); border-radius: 6px; padding: 10px; }
+.component-source summary { cursor: pointer; }
+.component-source pre { max-height: 240px; overflow: auto; font: 11px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.site-preview-panel h3 { margin: 12px 0 4px; }
 .theme-field { margin-top: 16px; }
 .role-ui-sample { margin-top: 12px; padding: 16px; border: 2px solid; border-radius: 12px; font: 14px Arial, sans-serif; line-height: 1.5; }
 .role-ui-sample button, .role-ui-sample input { font: inherit; }
@@ -38,7 +60,7 @@ section { margin: 24px 0; }
 .field { display: grid; gap: 8px; font-weight: 550; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 input, button { font: inherit; }
-input[type="text"], select {
+input[type="text"], input[type="number"], select {
     min-width: 0; width: 100%; height: 34px; padding: 6px 9px;
     border: 1px solid var(--figma-color-border, #d0d5dd); border-radius: 5px;
     color: inherit; background: var(--figma-color-bg, #fff);
@@ -52,15 +74,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--figma-color
 .color-row { display: grid; grid-template-columns: 34px minmax(90px, 1fr) 96px 30px; gap: 8px; align-items: center; }
 .remove { padding: 0; height: 30px; font-size: 18px; border-color: transparent; }
 .hex { font-family: ui-monospace, monospace; }
-.preview-family { margin-top: 12px; }
-.preview-name { display: block; font-size: 11px; margin-bottom: 6px; }
-.preview-ramp { display: grid; grid-template-columns: repeat(11, minmax(132px, 1fr)); }
-.preview-shade { min-width: 0; text-align: center; }
-.shade-name, .shade-hex, .shade-value { display: block; margin: 6px 4px 0; font: 10px/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
-.shade-name { color: var(--figma-color-text-secondary, #667085); }
 .brand-card, .semantic-card { min-width: 0; padding: 12px; border: 1px solid var(--figma-color-border, #e4e7ec); border-radius: 8px; }
-.brand-ramp { margin-top: 12px; overflow-x: auto; padding-bottom: 8px; }
-.brand-ramp .hint { margin-bottom: 0; }
 .brand-accents-heading { margin: 12px 0 6px; font-size: 11px; }
 .brand-accents {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
@@ -70,22 +84,18 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--figma-color
 .brand-accent-swatch {
     height: 20px; border: 1px solid var(--figma-color-border, #d0d5dd); border-radius: 4px;
 }
-.shade-step { display: block; text-align: center; font-size: 9px; margin-top: 5px; color: var(--figma-color-text-secondary, #667085); }
 .semantic-heading { display: grid; grid-template-columns: 24px minmax(80px, 1fr) 65px 24px; align-items: center; gap: 8px; margin-bottom: 8px; }
 .semantic-chip { width: 24px; height: 24px; border: 1px solid var(--figma-color-border, #d0d5dd); border-radius: 4px; }
 .semantic-hex { font: 10px ui-monospace, monospace; }
 .role-group { border: 1px solid var(--figma-color-border, #e4e7ec); border-radius: 6px; }
 .role-group summary { padding: 12px; cursor: pointer; font-weight: 600; }
 .role-group > .color-list { padding: 0 8px 8px; }
+.role-group > .section-guide { margin: 0; padding: 0 12px 12px; font-size: 11px; }
 .advanced-roles { margin: 0 8px 8px; border: 1px solid var(--figma-color-border, #e4e7ec); border-radius: 6px; }
 .advanced-roles > summary { padding: 10px; font-size: 11px; color: var(--figma-color-text-secondary, #667085); }
 .advanced-roles > .color-list { padding: 0 8px 8px; }
 .advanced-generation { margin: 0 10px 12px; font-size: 11px; }
 select:focus-visible { outline: 2px solid var(--figma-color-border-brand, #0d99ff); outline-offset: 2px; }
-.preview-swatch { height: 32px; }
-.preview-shade:first-child .preview-swatch { border-radius: 5px 0 0 5px; }
-.preview-shade:last-child .preview-swatch { border-radius: 0 5px 5px 0; }
-.preview-steps { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; color: var(--figma-color-text-secondary, #667085); }
 .checkbox { display: flex; gap: 8px; align-items: center; line-height: 1.5; }
 .checkbox input { margin: 0; accent-color: #0d99ff; }
 .hint { font-size: 11px; margin-top: 8px; }

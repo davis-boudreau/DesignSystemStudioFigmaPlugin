@@ -45,10 +45,12 @@ export async function interactiveSample(parent, page, role, colors, theme, varia
     // combineAsVariants reparents the main components into a ComponentSetNode.
     // CHANGE_TO destinations must be variants within that same set.
     const set = figma.combineAsVariants([normal, expanded], page);
+    normal.layoutAlign = expanded.layoutAlign = "STRETCH";
     set.name = `Samples / ${role.group} / ${role.name} / ${theme}`;
-    set.layoutMode = "HORIZONTAL";
+    set.layoutMode = "VERTICAL";
+    set.resize(SAMPLE_WIDTH + 32, 100);
     set.primaryAxisSizingMode = "AUTO";
-    set.counterAxisSizingMode = "AUTO";
+    set.counterAxisSizingMode = "FIXED";
     set.itemSpacing = 24;
     set.paddingTop = set.paddingBottom = set.paddingLeft = set.paddingRight = 16;
     set.x = WIDTH * 2 + 240 + (theme === "Dark" ? 960 : 0);
@@ -70,6 +72,7 @@ export async function interactiveSample(parent, page, role, colors, theme, varia
     // variant reactions carry through. Reparent it into the card's Auto Layout.
     const instance = normal.createInstance();
     parent.appendChild(instance);
+    instance.layoutAlign = "STRETCH";
     instance.name = `Sample / ${role.name}`;
     return instance;
 }

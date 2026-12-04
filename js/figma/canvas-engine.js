@@ -1,11 +1,12 @@
-import { FONT, WIDTH, CONTENT, frame, text } from "./canvas-nodes.js";
+import { FONT, WIDTH, CONTENT, frame, text, configureTypography } from "./canvas-nodes.js";
 import { populateBrandBoard } from "./brand-board.js";
 import { populateCategory } from "./category-sheet.js";
 import { SampleColors } from "../sample-spec.js";
 
-export async function loadCanvasFont() {
+export async function loadCanvasFont(settings) {
     // Figma requires the font to be loaded before editing a text node.
     // Load it before writing variables so a missing font leaves the file untouched.
+    configureTypography(settings);
     await figma.loadFontAsync(FONT);
 }
 

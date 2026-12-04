@@ -1,4 +1,5 @@
 import { PADDING, WIDTH, CONTENT, CARD_WIDTH, applyMode, frame, paint, swatch, text } from "./canvas-nodes.js";
+import { brandRampSnippet } from "../ramp-preview.js";
 
 const NO_VARIABLES = new Map();
 const LABEL = paint("#182230");
@@ -8,9 +9,9 @@ function overview(parent, title, colors, variables) {
     if (!colors.length) return;
     const section = frame(parent, title, "VERTICAL", CONTENT, 32);
     text(section, title, 22);
-    for (let offset = 0; offset < colors.length; offset += 3) {
-        const row = frame(section, `${title} / ${offset / 3 + 1}`, "HORIZONTAL", CONTENT, 24);
-        for (const color of colors.slice(offset, offset + 3)) {
+    for (let offset = 0; offset < colors.length; offset++) {
+        const row = frame(section, `${title} / ${offset + 1}`, "VERTICAL", CONTENT, 16);
+        for (const color of colors.slice(offset, offset + 1)) {
             const card = frame(row, color.name, "VERTICAL", CARD_WIDTH, 12);
             swatch(card, color.hex, CARD_WIDTH, 112, variables.get(color.token));
             text(card, color.name, 18, CARD_WIDTH, LABEL, "Color name");
@@ -33,15 +34,15 @@ function renderRamp(parent, brand, variables) {
     strip.strokes = [paint("#D0D5DD")];
     strip.strokeWeight = 1;
     strip.strokeAlign = "INSIDE";
-    const details = frame(family, "Shade details", "HORIZONTAL", CONTENT, 0);
+    const details = frame(family, "Shade details", "VERTICAL", CONTENT, 16);
 
     for (const { step, hex, rgb, oklch, token } of brand.ramp) {
         const tile = swatch(strip, hex, width, 84, variables.get(token), false);
         tile.name = `Shade ${step}`;
 
-        // Matching fixed widths align each metadata column with its swatch.
-        const column = frame(details, token, "VERTICAL", width, 4);
-        const labelWidth = width - 12;
+        // Stack readable, full-width details beneath the compact colour strip.
+        const column = frame(details, token, "VERTICAL", CONTENT, 4);
+        const labelWidth = CONTENT - 12;
         column.paddingLeft = column.paddingRight = 6;
         const labels = [
             [step === 500 ? "500 · Brand" : String(step), 14, LABEL, "Shade step"],
@@ -53,6 +54,34 @@ function renderRamp(parent, brand, variables) {
         for (const [value, size, fill, name] of labels) {
             text(column, value, size, labelWidth, fill, name).textAlignHorizontal = "CENTER";
         }
+    }
+}
+
+export async function insertBrandRamp(brand, binding) {
+    const page = figma.currentPage;
+    await page.loadAsync();
+    const center = figma.viewport.center;
+    let board;
+    try {
+        board = frame(page, `${brand.name} / Colour ramp`, "VERTICAL", WIDTH, 12);
+        board.paddingTop = board.paddingBottom = board.paddingLeft = board.paddingRight = PADDING;
+        board.fills = [paint("#FFFFFF")];
+        applyMode(board, binding);
+        renderRamp(board, brand, binding?.variables ?? NO_VARIABLES);
+        const snippet = brandRampSnippet(brand);
+        board.setPluginData("color-ramp", JSON.stringify({ version: 1, brandKey: brand.key, hex: brand.hex }));
+        board.setPluginData("component-css", snippet.css);
+        board.setPluginData("component-html", snippet.html);
+        board.setPluginData("component-tailwind", snippet.tailwindCSS);
+        const existing = page.children.filter(node => node.id !== board.id);
+        board.x = existing.length ? existing.reduce((right, node) => Math.max(right, node.x + node.width), -Infinity) + 80 : center.x - WIDTH / 2;
+        board.y = center.y;
+        page.selection = [board];
+        figma.viewport.scrollAndZoomIntoView([board]);
+        return board;
+    } catch (error) {
+        board?.remove();
+        throw error;
     }
 }
 

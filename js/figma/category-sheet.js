@@ -35,7 +35,7 @@ export async function populateCategory(page, group, roles, colors, bindings) {
             text(section, `${advanced ? "Advanced" : "Typical"} roles (${entries.length})`, 24, CONTENT, foreground, "Section heading");
             let row;
             for (let index = 0; index < entries.length; index++) {
-                if (index % 3 === 0) row = frame(section, `Layout / Role row ${String(Math.floor(index / 3) + 1).padStart(2, "0")}`, "HORIZONTAL", CONTENT, 24);
+                row = frame(section, `Layout / Role row ${String(index + 1).padStart(2, "0")}`, "VERTICAL", CONTENT, 16);
                 const role = entries[index];
                 const card = frame(row, `Role / ${role.name}`, "VERTICAL", CARD_WIDTH, 16);
                 card.paddingTop = card.paddingBottom = card.paddingLeft = card.paddingRight = 24;

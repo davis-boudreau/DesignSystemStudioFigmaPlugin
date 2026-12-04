@@ -2,7 +2,7 @@ import { defaultColor } from "./theme-defaults.js";
 
 // Concrete examples shared by the browser and the native Figma sheets.
 const examples = new Map([
-    ["Surfaces", ["Order summary", "2 items · $64.00", "Checkout page"]],
+    ["Surfaces", ["Order summary", "2 items · $64.00", "Everyday mini site"]],
     ["Text", ["Delivery by Friday", "Tracking arrives by email.", "Shipping details"]],
     ["Borders and focus", ["Shipping address", "42 Market Street", "Checkout address card"]],
     ["Primary action", ["Place order", "Submit the checkout form.", "Checkout"]],

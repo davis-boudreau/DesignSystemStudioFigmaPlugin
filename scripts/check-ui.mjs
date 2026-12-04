@@ -3,7 +3,8 @@ import { mkdir, readFile, writeFile, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { SITE_BRANDS, SITE_BRAND_REFERENCES } from '../js/theme-defaults.js';
+import { SITE_BRANDS, SITE_BRAND_REFERENCES, SITE_DEFAULTS, defaultColor } from '../js/theme-defaults.js';
+import { buttonStates } from '../js/button-states.js';
 
 const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].filter(Boolean);
 let executable;
@@ -33,7 +34,7 @@ try {
             if (message.error) reject(new Error(JSON.stringify(message.error))); else done(message.result);
         }
     });
-    const send = (method, params = {}) => new Promise((done, reject) => { const id = ++nextId; pending.set(id, { done, reject }); socket.send(JSON.stringify({ id, method, params })); });
+    const send = (method, params = {}, sessionId) => new Promise((done, reject) => { const id = ++nextId; pending.set(id, { done, reject }); socket.send(JSON.stringify({ id, method, params, sessionId })); });
     const evaluate = async expression => {
         const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
         if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
@@ -49,37 +50,413 @@ try {
     }
     assert.ok(ready, 'All role controls rendered');
     assert.equal(await evaluate("document.querySelector('#brand-list').children.length"), SITE_BRANDS.length);
-    const accentReferences = SITE_BRAND_REFERENCES.filter(({ cssName }) => cssName.startsWith('--brand-accent-'));
-    const visibleAccents = await evaluate(`Array.from(document.querySelectorAll('#brand-accents li'), item => ({
+    assert.equal(await evaluate("document.querySelector('#brand-group').open"), false);
+    assert.equal(await evaluate("document.querySelector('#brand-count').textContent"), '(12/24)');
+    assert.equal(await evaluate("document.querySelectorAll('.brand-ramp-disclosure').length"), 0);
+    assert.equal(await evaluate("document.querySelectorAll('.section-guide').length"), 15);
+    assert.equal(await evaluate("document.querySelector('#add-brand').disabled"), false);
+    const brandReferences = [{ name: SITE_BRANDS[0][0], hex: SITE_BRANDS[0][1] }, ...SITE_BRAND_REFERENCES];
+    const visibleReferences = await evaluate(`Array.from(document.querySelectorAll('#brand-accents li'), item => ({
+        name: item.children[1].textContent,
         hex: item.querySelector('code').textContent,
         visible: item.firstElementChild.getBoundingClientRect().height > 0
     }))`);
-    assert.deepEqual(visibleAccents, accentReferences.map(({ hex }) => ({ hex, visible: true })));
+    assert.deepEqual(visibleReferences, brandReferences.map(({ name, hex }) => ({ name, hex, visible: true })));
     assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
-    await evaluate("window.previewReports=[]; addEventListener('message',event=>{if(event.data?.type==='sample-theme-ready') previewReports.push(event.data)}); document.querySelector('#edit-theme').dispatchEvent(new Event('change'))");
-    for (let i = 0; i < 100; i++) { if (await evaluate('previewReports.length > 0')) break; await sleep(100); }
-    assert.equal(await evaluate('previewReports.at(-1)?.background'), 'rgb(243, 246, 250)');
-    await writeFile('.checks/preview-Light.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    assert.equal(await evaluate("document.querySelector('#preview-page') === null"), true);
+    assert.equal(await evaluate("document.querySelectorAll('.role-shades').length"), 254);
+    assert.equal(await evaluate("document.querySelectorAll('.role-shades[open]').length"), 0);
+    await evaluate("document.querySelector('#add-brand').click()");
+    assert.equal(await evaluate("document.querySelector('#brand-list').children.length"), 13);
+    assert.equal(await evaluate("document.querySelector('#brand-group').open"), true);
+    assert.equal(await evaluate("document.querySelector('#brand-count').textContent"), '(13/24)');
+
+    const selectRole = async name => evaluate(`(() => {
+        const input = [...document.querySelectorAll('.semantic-heading input')].find(input => input.value === ${JSON.stringify(name)});
+        for (let parent = input.parentElement; parent; parent = parent.parentElement) if (parent.tagName === 'DETAILS') parent.open = true;
+        input.click(); input.scrollIntoView({block:'center'});
+        return document.querySelector('#component-title').textContent;
+    })()`);
+    const frameSessions = new Map();
+    const preview = async (title, expression) => {
+        for (let i = 0; i < 80; i++) {
+            try {
+                const targets = await send('Target.getTargets');
+                const target = targets.targetInfos.find(target => target.type === 'iframe');
+                if (target) {
+                    if (!frameSessions.has(target.targetId)) {
+                        const { sessionId } = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
+                        frameSessions.set(target.targetId, sessionId);
+                        await send('Runtime.enable', {}, sessionId);
+                    }
+                    const result = await send('Runtime.evaluate', {
+                        expression: `document.title === ${JSON.stringify(title)} && (${expression})`, returnByValue: true, userGesture:true }, frameSessions.get(target.targetId));
+                    if (result.result?.value) return result.result.value;
+                }
+            } catch {}
+            await sleep(100);
+        }
+        assert.fail('Component preview not ready: ' + title);
+    };
+    const groups = [...new Set(SITE_DEFAULTS.map(role => role.group))];
+    assert.equal(groups.length, 15);
+    for (const group of groups) {
+        const role = SITE_DEFAULTS.find(role => role.group === group);
+        assert.equal(await selectRole(role.name), role.name);
+        assert.equal(await evaluate("document.querySelector('.semantic-card[data-selected=true] input').value"), role.name);
+    }
+    const clickBrand = async name => {
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1000, y: 150 });
+        const previous = await evaluate("document.querySelector('#component-title').textContent");
+        const bounds = await evaluate(`(() => {
+            const input = [...document.querySelectorAll('input[aria-label="Brand name"]')].find(input => input.value === ${JSON.stringify(name)});
+            input.scrollIntoView({block:'center'}); const rect=input.getBoundingClientRect();
+            return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+        })()`);
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...bounds });
+        assert.equal(await evaluate("document.querySelector('#component-title').textContent"), previous, 'hovering a colour name leaves the preview unchanged');
+        await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...bounds });
+        await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...bounds });
+        assert.equal(await evaluate("document.querySelector('#component-title').textContent"), name);
+    };
+    for (const [name, hex] of SITE_BRANDS) {
+        await clickBrand(name);
+        const ramp = await preview(name, `({ steps: [...document.querySelectorAll('.ramp-step strong')].map(element=>element.textContent),
+            original: document.querySelectorAll('.ramp-step')[5].querySelector('span').textContent,
+            overview: document.querySelectorAll('.ramp-overview small').length })`);
+        assert.deepEqual(ramp, { steps: ['50','100','200','300','400','500 · Original','600','700','800','900','950'], original: hex, overview: 11 });
+    }
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1000, y: 150 });
+    assert.equal(await evaluate("document.querySelector('#component-title').textContent"), SITE_BRANDS.at(-1)[0], 'click selection persists on the way to insertion');
+    await clickBrand('Neutrals');
+    await evaluate(`(() => {
+        const card=document.querySelector('#brand-list .brand-card'); const hex=card.querySelector('input[aria-label="Brand HEX color"]');
+        hex.value='#123456'; hex.dispatchEvent(new Event('input'));
+        const name=card.querySelector('input[aria-label="Brand name"]'); name.value='Stone'; name.dispatchEvent(new Event('input'));
+    })()`);
+    assert.equal(await preview('Stone', "document.querySelectorAll('.ramp-step')[5].querySelector('span').textContent"), '#123456');
+    await evaluate("window.rampRequests=[]; addEventListener('message',event=>{if(event.data?.pluginMessage)rampRequests.push(event.data.pluginMessage)}); document.querySelector('#insert-component').click(); document.querySelector('#insert-component').click()");
+    for (let i=0;i<30;i++) { if (await evaluate('rampRequests.length > 0')) break; await sleep(100); }
+    assert.equal(await evaluate('rampRequests.length'), 1);
+    assert.equal(await evaluate('rampRequests[0].type'), 'insert-ramp');
+    assert.deepEqual(await evaluate('rampRequests[0].palette.brands'), [{name:'Stone',hex:'#123456'}]);
+    assert.equal(await evaluate('rampRequests[0].brandKey'), 'stone');
+    await evaluate("window.postMessage({pluginMessage:{type:'success',message:'Inserted Stone ramp'}},'*')");
+    for (let i=0;i<30;i++) { if (await evaluate("!document.querySelector('#palette-fields').disabled")) break; await sleep(100); }
+    await sleep(200);
+    await writeFile('.checks/brand-ramp-preview.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    assert.equal(await selectRole('Control background'), 'Control background');
+    assert.equal(await preview('Control background', "!!document.querySelector('form input[type=email]')"), true);
+    assert.equal(await preview('Control background', "getComputedStyle(document.querySelector('.part-field')).backgroundColor"), 'rgb(255, 255, 255)');
+    assert.deepEqual(await preview('Control background', `(() => {
+        const field = document.querySelector('.part-field'); field.value = 'reader@example.com';
+        return { value: field.value, prevented: !document.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })) };
+    })()`), { value: 'reader@example.com', prevented: true });
+    await sleep(200); // Allow the out-of-process frame to paint before capture.
+    await writeFile('.checks/component-form-Light.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
     await evaluate("document.querySelector('#edit-theme').value='Dark'; document.querySelector('#edit-theme').dispatchEvent(new Event('change'))");
-    for (let i = 0; i < 100; i++) { if (await evaluate("previewReports.at(-1)?.theme === 'Dark'")) break; await sleep(100); }
-    assert.equal(await evaluate('previewReports.at(-1)?.background'), 'rgb(11, 20, 34)');
-    assert.equal(await evaluate("document.querySelector('#edit-theme').closest('aside') !== null"), true);
-    await evaluate("document.querySelector('#preview-page').value='advanced'; document.querySelector('#preview-page').dispatchEvent(new Event('change'))");
-    for (let i = 0; i < 100; i++) { if (await evaluate("previewReports.at(-1)?.page === 'advanced'")) break; await sleep(100); }
-    assert.equal(await evaluate('previewReports.at(-1)?.background'), 'rgb(11, 20, 34)');
-    assert.match(await evaluate('previewReports.at(-1)?.title'), /Web Design Field Guide/);
-    await writeFile('.checks/preview-Advanced.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
-    await evaluate("document.querySelector('#preview-page').value='basic'; document.querySelector('#preview-page').dispatchEvent(new Event('change'))");
-    for (let i = 0; i < 100; i++) { if (await evaluate("previewReports.at(-1)?.page === 'basic'")) break; await sleep(100); }
-    assert.equal(await evaluate('previewReports.at(-1)?.theme'), 'Dark');
-    await writeFile('.checks/preview-Dark.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
-    assert.equal(await evaluate(`(() => {
-        const card=[...document.querySelectorAll('.semantic-card')].find(card=>card.querySelector('input').value==='Primary action');
-        card.closest('details').open=true; const button=card.querySelector('.role-ui-sample button'); button.click();
-        return button.getAttribute('aria-expanded')==='true';
-    })()`), true);
+    assert.equal(await preview('Control background', "getComputedStyle(document.querySelector('.part-field')).backgroundColor"), 'rgb(21, 34, 54)');
+    await sleep(200);
+    await writeFile('.checks/component-form-Dark.png', Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+    await evaluate("document.querySelector('#edit-theme').value='System'; document.querySelector('#edit-theme').dispatchEvent(new Event('change'))");
+    assert.equal(await preview('Control background', "getComputedStyle(document.querySelector('.part-field')).backgroundColor"), 'rgb(255, 255, 255)');
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    for(let i=0;i<80;i++) { if (await evaluate("document.querySelector('#component-context').textContent.endsWith('Dark')")) break; await sleep(100); }
+    assert.equal(await evaluate("document.querySelector('#component-context').textContent.endsWith('Dark')"), true);
+    assert.equal(await preview('Control background', "getComputedStyle(document.querySelector('.part-field')).backgroundColor"), 'rgb(21, 34, 54)');
+    for (const [name, selector] of [['Primary action','.part-action'], ['Danger background','.part-notice'], ['Checked background','.part-check'], ['Link','.part-link']]) {
+        assert.equal(await selectRole(name), name);
+        assert.equal(await preview(name, `!!document.querySelector('${selector}')`), true);
+    }
+    const actionGroups = [...new Set(SITE_DEFAULTS.filter(role=>role.group.endsWith(' action')).map(role=>role.group))];
+    assert.equal(actionGroups.length, 8);
+    for (const group of actionGroups) for (const theme of ['Light','Dark']) {
+        await selectRole(group);
+        await evaluate(`document.querySelector('#edit-theme').value=${JSON.stringify(theme)}; document.querySelector('#edit-theme').dispatchEvent(new Event('change'))`);
+        const actual = await preview(group, `(() => {
+            const hex=value=>'#'+value.match(/\\d+/g).slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('').toUpperCase();
+            return { roles:document.querySelectorAll('[data-button-role]').length,
+                states:[...document.querySelectorAll('[data-button-state]')].map(button=>({state:button.dataset.buttonState,disabled:button.disabled,
+                    background:hex(getComputedStyle(button).backgroundColor),color:hex(getComputedStyle(button).color),border:hex(getComputedStyle(button).borderTopColor)})) };
+        })()`);
+        assert.deepEqual(actual, { roles:18, states:buttonStates(group).map(state=>({state:state.state,disabled:state.state==='disabled',
+            background:defaultColor(SITE_DEFAULTS.find(role=>role.name===state.background),theme),
+            color:defaultColor(SITE_DEFAULTS.find(role=>role.name===state.foreground),theme),
+            border:defaultColor(SITE_DEFAULTS.find(role=>role.name===state.border),theme)})) });
+        const lesson = await evaluate("document.querySelector('#component-css').textContent");
+        const applied = await preview(group, `(() => {
+            const stylesheet=document.createElement('style');stylesheet.textContent=${JSON.stringify(lesson)};document.head.append(stylesheet);
+            const button=document.querySelector('[data-button-state=default]'),style=getComputedStyle(button);
+            const hex=value=>'#'+value.match(/\\d+/g).slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('').toUpperCase();
+            return {background:hex(style.backgroundColor),color:hex(style.color),border:hex(style.borderTopColor)};
+        })()`);
+        assert.deepEqual(applied, {background:actual.states[0].background,color:actual.states[0].color,border:actual.states[0].border}, 'website-named lesson preserves preview colours');
+    }
+    await selectRole('Primary action');
+    for (const [control, role] of [['background-disabled','Primary disabled'],['foreground-disabled','On primary disabled'],['border-disabled','Primary disabled border']]) {
+        const previous = await evaluate("document.querySelector('#component-title').textContent");
+        await preview(previous, `(document.querySelector('.part-${control}').click(),true)`);
+        for(let i=0;i<30;i++){if(await evaluate(`document.querySelector('#component-title').textContent===${JSON.stringify(role)}`))break;await sleep(100)}
+        assert.equal(await evaluate("document.querySelector('#component-title').textContent"), role);
+        assert.deepEqual(await preview(role, `({active:document.querySelector('[data-active-role]').dataset.activeRole,tag:document.querySelector('[data-active-role]').tagName,
+            disabled:document.querySelector('.part-action-disabled').disabled})`), {active:role,tag:'BUTTON',disabled:true});
+        assert.match(await evaluate("document.querySelector('#component-css').textContent"), /\.ds-button--primary:disabled/);
+        assert.doesNotMatch(await evaluate("document.querySelector('#component-css').textContent"), /--ds-/);
+        assert.match(await evaluate("document.querySelector('#component-tailwind').textContent"), /disabled:bg-primary-disabled/);
+    }
+    await preview('Primary disabled border', "(document.querySelector('.part-action-disabled').scrollIntoView({block:'center'}),true)");
+    await sleep(200);
+    await writeFile('.checks/component-buttons-Dark.png', Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    await selectRole('Surface');
+    for (const theme of ['Light', 'Dark']) {
+        await evaluate(`document.querySelector('#edit-theme').value=${JSON.stringify(theme)}; document.querySelector('#edit-theme').dispatchEvent(new Event('change'))`);
+        assert.equal(await preview('Surface', "!!document.querySelector('header') && !!document.querySelector('main') && !!document.querySelector('footer')"), true);
+        const surfaces = await preview('Surface', `Array.from(document.querySelectorAll('[data-surface-role]'), element => ({
+            name: element.dataset.surfaceRole,
+            hex: '#' + getComputedStyle(element).backgroundColor.match(/\\d+/g).slice(0,3).map(value => Number(value).toString(16).padStart(2,'0')).join('').toUpperCase()
+        })).sort((a,b) => a.name.localeCompare(b.name))`);
+        assert.deepEqual(surfaces, SITE_DEFAULTS.filter(role => role.group === 'Surfaces').map(role => ({ name: role.name, hex: defaultColor(role, theme) })).sort((a,b) => a.name.localeCompare(b.name)));
+        const siteRoleValues = await preview('Surface', `Array.from(document.querySelectorAll('[data-preview-token]'),part=>{
+            const target=part.dataset.previewTarget?document.querySelector('.part-'+part.dataset.previewTarget):part;
+            const value=getComputedStyle(target,part.dataset.previewPlaceholder==='true'?'::placeholder':null).getPropertyValue(part.dataset.previewProperty);
+            const channels=value.match(/^rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+            return {name:part.dataset.previewRole,hex:channels?'#'+channels.slice(1).map(value=>Number(value).toString(16).padStart(2,'0')).join('').toUpperCase():value};
+        })`);
+        for(const actual of siteRoleValues) assert.equal(actual.hex,defaultColor(SITE_DEFAULTS.find(role=>role.name===actual.name),theme),actual.name+' in mini site / '+theme);
+        await sleep(200);
+        await writeFile(`.checks/component-checkout-${theme}.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    }
+    const siteTokens = await preview('Surface', "[...new Set([...document.querySelectorAll('[data-preview-token]')].map(part=>part.dataset.previewToken))].sort()");
+    assert.deepEqual(siteTokens, SITE_DEFAULTS.map(role=>'color.semantic.'+role.name.toLowerCase().replaceAll(' ','-')).sort());
+    assert.equal(await preview('Surface', "document.querySelectorAll('details').length"), 15);
+    const wideHeader = await preview('Surface', `({navigation:getComputedStyle(document.querySelector('.part-site-nav')).display,
+        menu:getComputedStyle(document.querySelector('.part-header-menu')).display,
+        home:document.querySelector('.part-header-brand').getAttribute('aria-label')})`);
+    assert.equal(wideHeader.navigation,'grid');
+    assert.equal(wideHeader.menu,'none');
+    assert.equal(wideHeader.home,'EVERYDAY / STUDIO home');
+    const fluidPreview = await preview('Surface',`(() => {const site=document.querySelector('[data-mobile-site]'),body=getComputedStyle(document.body);
+        return {width:site.getBoundingClientRect().width,available:document.documentElement.clientWidth-parseFloat(body.paddingLeft)-parseFloat(body.paddingRight),maximum:getComputedStyle(site).maxInlineSize};})()`);
+    assert.ok(fluidPreview.width>390,'mini site expands beyond mobile export width');
+    assert.ok(Math.abs(fluidPreview.width-fluidPreview.available)<1,'mini site fills the preview content width');
+    assert.equal(fluidPreview.maximum,'none');
+    await send('Emulation.setDeviceMetricsOverride',{width:320,height:820,deviceScaleFactor:1,mobile:false});
+    await evaluate("document.querySelector('#component-preview').scrollIntoView({block:'center'})");
+    const mobileHeader = await preview('Surface',`(() => {
+        const menu=document.querySelector('[data-site-menu]'),nav=document.querySelector('.part-site-nav');
+        const closed=getComputedStyle(nav).display;
+        menu.click();const expanded=menu.getAttribute('aria-expanded'),open=getComputedStyle(nav).display;
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+        const escaped={expanded:menu.getAttribute('aria-expanded'),focused:document.activeElement?.className,display:getComputedStyle(menu).display};
+        menu.click();document.querySelector('.part-nav-assets').click();
+        return {closed,expanded,open,escaped,selected:!document.querySelector('[data-site-screen=assets]').hidden,
+            collapsed:menu.getAttribute('aria-expanded')==='false',overflow:document.documentElement.scrollWidth>innerWidth};
+    })()`);
+    assert.deepEqual(mobileHeader,{closed:'none',expanded:'true',open:'grid',escaped:{expanded:'false',focused:'part-header-menu',display:'flex'},selected:true,collapsed:true,overflow:false});
+    await preview('Surface',"(document.querySelector('[data-site-menu]').click(),true)");
+    await sleep(150);
+    await writeFile('.checks/component-header-mobile.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    await send('Emulation.setDeviceMetricsOverride',{width:1160,height:820,deviceScaleFactor:1,mobile:false});
+    const assetsJourney = await preview('Surface', `(() => {
+        document.querySelector('[data-site-go="assets"]').click();
+        const toggle=document.querySelector('.part-asset-toggle');toggle.click();
+        const saved=toggle.getAttribute('aria-pressed');toggle.click();
+        const sizes=['sm','md','lg'].map(size=>document.querySelector('.part-asset-size-'+size).getBoundingClientRect().height);
+        const images=[...document.querySelectorAll('img[data-studio-asset]')];
+        return {saved,unsaved:toggle.getAttribute('aria-pressed'),sizes,
+            buttons:[...document.querySelectorAll('.part-assets-buttons [data-asset-button]')].map(button=>button.dataset.assetButton),
+            images:images.map(image=>({local:image.src.startsWith('data:image/svg+xml'),alt:image.hasAttribute('alt')})),
+            disabled:document.querySelector('.part-asset-disabled').disabled,
+            busy:getComputedStyle(document.querySelector('.part-asset-busy'),'::after').animationName,
+            stateCSS:document.querySelector('style').textContent.includes('.ds-button--primary:hover')};
+    })()`);
+    assert.equal(assetsJourney.saved,'true');
+    assert.equal(assetsJourney.unsaved,'false');
+    assert.ok(assetsJourney.sizes[0]<assetsJourney.sizes[1] && assetsJourney.sizes[1]<assetsJourney.sizes[2]);
+    assert.equal(new Set(assetsJourney.buttons).size,8);
+    assert.ok(assetsJourney.images.length>=10 && assetsJourney.images.every(image=>image.local && image.alt));
+    assert.equal(assetsJourney.disabled,true);
+    assert.equal(assetsJourney.busy,'dss-button-progress');
+    assert.equal(assetsJourney.stateCSS,true);
+    assert.equal(await preview('Surface',"[...document.querySelectorAll('img[data-studio-asset]')].every(image=>image.complete && image.naturalWidth>0)"),true,'local SVG images render');
+    assert.equal(await preview('Surface',`(() => {const status=document.querySelector('.part-asset-status'),before=status.textContent;document.querySelector('.part-asset-busy').click();return status.textContent===before;})()`),true,'busy controls prevent duplicate activation');
+    for (const width of [320,390]) {
+        await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:false});
+        assert.equal(await preview('Surface',"document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('[data-site-screen=assets] img')].every(image=>image.getBoundingClientRect().width<=390)"),true);
+    }
+    await send('Emulation.setDeviceMetricsOverride',{width:1160,height:820,deviceScaleFactor:1,mobile:false});
+    await preview('Surface',"(document.querySelector('[data-site-go=assets]').click(),true)");
+    await preview('Surface',"(document.querySelector('.part-asset-button-primary').scrollIntoView({block:'start'}),true)");
+    await sleep(200);
+    await writeFile('.checks/component-assets.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    await preview('Surface',"(document.querySelector('[data-site-go=shop]').click(),true)");
+    const checkoutJourney = await preview('Surface', `(() => {
+        document.querySelector('[data-site-action="add"]').click();
+        const bag = document.querySelector('.part-overlay-body').textContent;
+        document.querySelector('[data-site-go="checkout"]').click();
+        document.querySelector('.part-checkout-email').value='alex@example.com';
+        document.querySelector('.part-checkout-submit').click();
+        return {bag,confirmation:document.querySelector('.part-checkout-confirmation').textContent,valid:document.querySelector('.part-checkout-form').checkValidity()};
+    })()`);
+    assert.match(checkoutJourney.bag,/1 Everyday Kit/);
+    assert.equal(checkoutJourney.valid,true);
+    assert.match(checkoutJourney.confirmation,/Order received/);
+    assert.deepEqual(await preview('Surface',`({count:document.querySelector('.part-header-bag-count').textContent,
+        label:document.querySelector('.part-header-bag').getAttribute('aria-label'),icon:!!document.querySelector('.part-add-bag-icon')})`),
+        {count:'1',label:'Shopping bag, 1 item',icon:true});
+    await preview('Surface', `(() => { document.querySelector('[data-site-go="guide"]').click();
+        const part=[...document.querySelectorAll('[data-preview-role]')].find(part=>part.dataset.previewRole==='Control text');
+        part.click();return true; })()`);
+    for(let i=0;i<30;i++){if(await evaluate("document.querySelector('#component-title').textContent==='Control text'"))break;await sleep(100)}
+    assert.equal(await evaluate("document.querySelector('#component-title').textContent"), 'Control text');
+    assert.equal(await preview('Control text', "!!document.querySelector('[data-mobile-site]') && !document.querySelector('[data-site-screen=guide]').hidden"), true);
+    await evaluate("document.querySelector('#edit-theme').value='Light';document.querySelector('#edit-theme').dispatchEvent(new Event('change'))");
+    assert.equal(await preview('Control text', "document.querySelectorAll('details').length===15 && !!document.querySelector('details[open]')"), true, 'theme switches preserve mini site and reveal selected role');
+    for (const width of [320,390]) {
+        await send('Emulation.setDeviceMetricsOverride', { width, height:820,deviceScaleFactor:1,mobile:false });
+        assert.equal(await preview('Control text', "document.documentElement.scrollWidth<=innerWidth && document.querySelector('[data-mobile-site]').getBoundingClientRect().width<=390"), true);
+    }
+    await send('Emulation.setDeviceMetricsOverride', {width:1160,height:820,deviceScaleFactor:1,mobile:false});
+    await selectRole('Text');
+    await evaluate(`document.querySelectorAll('.semantic-heading input').forEach(input=>input.dispatchEvent(new PointerEvent('pointerenter')))`);
+    assert.equal(await evaluate("document.querySelector('#component-title').textContent"), 'Text', 'hovering role names does not switch the preview');
+    for (const theme of ['Light', 'Dark']) {
+        await evaluate(`document.querySelector('#edit-theme').value=${JSON.stringify(theme)}; document.querySelector('#edit-theme').dispatchEvent(new Event('change'))`);
+        const textRoles = await preview('Text', `Array.from(document.querySelectorAll('[data-text-role]'), element => ({
+            name: element.dataset.textRole,
+            hex: '#' + getComputedStyle(element, element.dataset.textRole==='Placeholder' ? '::placeholder' : null).color.match(/\\d+/g).slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('').toUpperCase()
+        })).sort((a,b)=>a.name.localeCompare(b.name))`);
+        assert.deepEqual(textRoles, SITE_DEFAULTS.filter(role=>role.group==='Text').map(role=>({name:role.name,hex:defaultColor(role,theme)})).sort((a,b)=>a.name.localeCompare(b.name)));
+        for (const { name } of textRoles) {
+            const inspected = await preview('Text', `(() => {
+                const part=[...document.querySelectorAll('[data-text-role]')].find(element=>element.dataset.textRole===${JSON.stringify(name)});
+                const before=document.querySelector('.preview-inspector').textContent;
+                part.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));
+                if(document.querySelector('.preview-inspector').textContent!==before)throw new Error('Hover changed the inspector');
+                part.dispatchEvent(new FocusEvent('focus'));
+                return document.querySelector('.preview-inspector').textContent;
+            })()`);
+            assert.ok(inspected.startsWith(name + ' · ' + theme));
+            assert.ok(inspected.includes('color: ' + defaultColor(SITE_DEFAULTS.find(role=>role.name===name),theme)));
+            assert.match(inspected, /background:.*\nfont-size:.*font-weight:.*line-height:/);
+        }
+        await sleep(200);
+        await writeFile(`.checks/component-shipping-${theme}.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    }
+    await preview('Text', `(() => {
+        document.querySelector('.part-instructions').value='Gate code 2048';
+        document.querySelector('.part-inverse-copy').click(); return true;
+    })()`);
+    for(let i=0;i<30;i++){if(await evaluate("document.querySelector('#component-title').textContent==='Text inverse'"))break;await sleep(100)}
+    assert.equal(await evaluate("document.querySelector('#component-title').textContent"), 'Text inverse');
+    assert.equal(await evaluate("document.querySelector('.semantic-card[data-selected=true] input').value"), 'Text inverse');
+    assert.equal(await preview('Text inverse', "document.querySelector('.part-instructions').value"), 'Gate code 2048', 'click inspection preserves the live card');
+    assert.equal(await preview('Text inverse', "document.querySelectorAll('[data-selected-text]').length"), 1);
+    // Verify the next preview reflects the latest edited assignment, independently of Dark.
+    await selectRole('Text muted');
+    await evaluate(`(() => {
+        const card=[...document.querySelectorAll('.semantic-card')].find(card=>card.querySelector('input').value==='Text muted');
+        const select=card.querySelector('select'); select.value='color.brand-3.500';select.dispatchEvent(new Event('change'));
+    })()`);
+    assert.equal(await preview('Text muted', "getComputedStyle(document.querySelector('.part-muted')).color"), 'rgb(59, 130, 246)');
+    assert.match(await preview('Text muted', "document.querySelector('.preview-inspector').textContent"), /color: #3B82F6/);
+    await selectRole('Focus');
+    for (const theme of ['Light', 'Dark']) {
+        await evaluate(`document.querySelector('#edit-theme').value=${JSON.stringify(theme)}; document.querySelector('#edit-theme').dispatchEvent(new Event('change'))`);
+        const borders = await preview('Focus', `Array.from(document.querySelectorAll('[data-border-role]'), element => ({
+            name: element.dataset.borderRole,
+            hex: '#' + getComputedStyle(element).getPropertyValue(element.dataset.previewProperty).match(/\\d+/g).slice(0,3).map(value=>Number(value).toString(16).padStart(2,'0')).join('').toUpperCase()
+        })).sort((a,b)=>a.name.localeCompare(b.name))`);
+        assert.deepEqual(borders, SITE_DEFAULTS.filter(role=>role.group==='Borders and focus').map(role=>({name:role.name,hex:defaultColor(role,theme)})).sort((a,b)=>a.name.localeCompare(b.name)));
+        assert.deepEqual(await preview('Focus', `(() => {
+            const marker=document.querySelector('.active-marker'); const style=getComputedStyle(marker);
+            return { role:document.querySelector('[data-active-role]').dataset.activeRole, colour:style.borderTopColor, line:style.borderTopStyle };
+        })()`), {role:'Focus',colour:'rgb(243, 115, 39)',line:'dotted'});
+        assert.match(await preview('Focus', "document.querySelector('.preview-inspector').textContent"), /Focus.*\noutline-color:/);
+        await preview('Focus', "(document.querySelector('.part-focus-target').scrollIntoView({block:'center'}), true)");
+        await sleep(200);
+        await writeFile(`.checks/component-address-${theme}.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    }
+    await preview('Focus', "(document.querySelector('.part-address-focus').click(), true)");
+    for(let i=0;i<30;i++){if(await evaluate("document.querySelector('#component-title').textContent==='Border focus'"))break;await sleep(100)}
+    assert.equal(await evaluate("document.querySelector('#component-title').textContent"), 'Border focus');
+    assert.match(await evaluate("document.querySelector('#component-css').textContent"), /--border-focus/);
+    assert.equal(await preview('Border focus', "document.querySelector('[data-active-role]').dataset.activeRole"), 'Border focus');
+    await selectRole('Control background');
+    await evaluate(`(() => {
+        const card = [...document.querySelectorAll('.semantic-card')].find(card => card.querySelector('input').value === 'Control background');
+        card.querySelector('.role-shades').open = true;
+    })()`);
+    for (let i = 0; i < 30; i++) { if (await evaluate("document.querySelectorAll('.role-ramp-step').length > 0")) break; await sleep(100); }
+    assert.equal(await evaluate("document.querySelectorAll('.role-ramp-step').length"), 13 * 11);
+    await evaluate(`document.querySelector('.role-ramp-step[aria-label^="Brand 3 / 700"]').click()`);
+    assert.equal(await evaluate("document.querySelector('.role-ramp-step[aria-label^=\"Brand 3 / 700\"]').getAttribute('aria-pressed')"), 'true');
+    assert.equal(await evaluate("document.querySelector('.semantic-card[data-selected=true] select').value"), 'color.brand-3.700');
+    assert.match(await evaluate("document.querySelector('#component-css').textContent"), /--control-background: var\(--brand-3-700\)/);
+    assert.match(await evaluate("document.querySelector('#component-css').textContent"), /@media \(width >= 40rem\)/);
+    assert.match(await evaluate("document.querySelector('#component-tailwind').textContent"), /@theme inline/);
+    assert.match(await evaluate("document.querySelector('#component-tailwind').textContent"), /--color-control-background: var\(--control-background\)/);
+    const responsive = await preview('Control background', `({width:innerWidth,padding:getComputedStyle(document.querySelector('.part-card')).paddingLeft})`);
+    assert.ok(responsive.width < 640, 'preview starts below sm');
+    assert.equal(responsive.padding, responsive.width >= 640 ? '24px' : '16px');
+    await evaluate("window.pluginRequests=[]; addEventListener('message',event=>{if(event.data?.pluginMessage)pluginRequests.push(event.data.pluginMessage)}); document.querySelector('#insert-component').click()");
+    for(let i=0;i<30;i++) { if (await evaluate('pluginRequests.length > 0')) break; await sleep(100); }
+    assert.equal(await evaluate('pluginRequests.at(-1).type'), 'insert-component');
+    assert.equal(await evaluate('pluginRequests.at(-1).roleToken'), 'color.semantic.control-background');
+    assert.equal(await evaluate('pluginRequests.at(-1).theme'), 'Dark');
+    await send('Emulation.setDeviceMetricsOverride', { width: 760, height: 820, deviceScaleFactor: 1, mobile: false });
+    for (let i=0;i<30;i++) {
+        const size = await preview('Control background', "({width:innerWidth,padding:getComputedStyle(document.querySelector('.part-card')).paddingLeft})");
+        if (size.width >= 640 && size.padding === '24px') break;
+        await sleep(100);
+    }
+    const wide = await preview('Control background', "({width:innerWidth,padding:getComputedStyle(document.querySelector('.part-card')).paddingLeft})");
+    assert.ok(wide.width >= 640, 'single-column preview crosses sm');
+    assert.equal(wide.padding, '24px');
+    assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('#palette-fields > .config-section > summary')].map(summary=>summary.textContent)"),
+        ['Foundations','Semantic colours','Components','Assets','Layouts']);
+    const acknowledge=async()=>{
+        await evaluate("window.postMessage({pluginMessage:{type:'success',message:'Checked'}},'*')");
+        for(let i=0;i<30;i++){if(await evaluate("!document.querySelector('#palette-fields').disabled"))return;await sleep(100)}
+    };
+    const configure=async(id,value)=>evaluate(`(() => {const field=document.getElementById(${JSON.stringify(id)});
+        ${typeof value==='boolean'?'field.checked':'field.value'}=${JSON.stringify(value)};field.dispatchEvent(new Event('change'));return document.querySelector('#component-title').textContent;})()`);
+    const insertion=async()=>{
+        await evaluate("window.pluginRequests=[];document.querySelector('#insert-component').click()");
+        for(let i=0;i<30;i++){if(await evaluate('pluginRequests.length>0'))break;await sleep(100)}
+        return evaluate('pluginRequests.at(-1)');
+    };
+    await acknowledge();
+    await send('Emulation.setDeviceMetricsOverride',{width:1160,height:820,deviceScaleFactor:1,mobile:false});
+    await evaluate("document.querySelector('#foundations-section').open=false;document.querySelector('#semantic-section').open=false;document.querySelector('#components-section').open=true");
+    for(const [id,value]of [['button-variant','Success'],['button-state','focus'],['button-radius',16],['button-paddingX',24],['button-paddingY',10],['button-icon','check'],['foundation-spacing',6],['foundation-fontSize',16],['foundation-fontFamily','Roboto']])await configure(id,value);
+    const configuredButton=await preview('Success focus',`(() => {const button=document.querySelector('.part-action-focus'),style=getComputedStyle(button);
+        return {radius:style.borderRadius,padding:style.paddingLeft,states:document.querySelectorAll('[data-button-state]').length,icon:!!document.querySelector('[data-studio-asset=check]'),font:getComputedStyle(document.body).fontFamily};})()`);
+    assert.equal(configuredButton.radius,'16px');assert.equal(configuredButton.padding,'24px');assert.equal(configuredButton.states,1);assert.equal(configuredButton.icon,true);assert.match(configuredButton.font,/Roboto/);
+    assert.equal(await evaluate("document.querySelector('#component-title').textContent"),'Success button · focus');
+    await evaluate("document.querySelector('#components-section').scrollIntoView({block:'start'})");
+    await writeFile('.checks/configuration-buttons.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    const buttonRequest=await insertion();
+    assert.equal(buttonRequest.exampleKind,'button');assert.equal(buttonRequest.configuration.button.radius,16);assert.equal(buttonRequest.configuration.foundations.spacing,6);
+    await acknowledge();
+    await configure('asset-choice','heart');
+    assert.equal(await preview('Surface',"document.querySelectorAll('img[data-studio-asset]').length===1 && !!document.querySelector('[data-studio-asset=heart]') && !document.querySelector('.part-header')"),true);
+    const assetRequest=await insertion();assert.equal(assetRequest.exampleKind,'asset');assert.equal(assetRequest.assetKey,'heart');
+    await acknowledge();
+    await configure('header-brand','NORTH / STUDIO');await configure('header-tagline','Made for everyday.');await configure('header-showBag',false);await configure('header-breakpoint',600);
+    assert.equal(await preview('Header background',"document.querySelector('.part-store').textContent==='NORTH / STUDIO' && !document.querySelector('.part-header-bag') && !document.querySelector('.part-main')"),true);
+    const headerRequest=await insertion();assert.equal(headerRequest.exampleKind,'header');assert.equal(headerRequest.configuration.header.brand,'NORTH / STUDIO');assert.equal(headerRequest.configuration.header.showBag,false);
+    await acknowledge();
+    await configure('button-radius',999);
+    assert.equal(await evaluate("document.querySelector('#insert-component').disabled && document.querySelector('#status').dataset.error==='true'"),true);
+    await configure('button-radius',16);
+    assert.equal(await evaluate("document.querySelector('#insert-component').disabled"),false);
+    await send('Emulation.setDeviceMetricsOverride',{width:320,height:820,deviceScaleFactor:1,mobile:false});
+    assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
     assert.deepEqual(exceptions, [], 'No browser script exceptions');
-    console.log(`Browser check passed: Basic/Advanced switching preserves the theme, preview toolbar, 254 roles, ${SITE_BRANDS.length} palette colors, interactive cards, and no horizontal overflow.`);
+    console.log('Browser check passed: all 254 mini-site role colours in both themes, navigation/checkout, 390px layouts, role dropdowns, contextual cards, System theme, CSS, and insertion requests.');
 } finally {
     if (socket?.readyState === 1) socket.close();
     browser.kill();

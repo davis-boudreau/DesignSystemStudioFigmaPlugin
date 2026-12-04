@@ -5,6 +5,12 @@ import { readFile } from 'node:fs/promises';
 import { buildPalette, buildGenerationPalette } from '../js/palette-model.js';
 import { RampGenerator } from '../js/ramp-generator.js';
 import { ColorEngine } from '../js/color-engine.js';
+import { componentRecipe, CHECKOUT_SURFACES, SHIPPING_TEXT, ADDRESS_BORDERS, ACTIVE_COLOR } from '../js/component-recipes.js';
+import { brandRampSnippet } from '../js/ramp-preview.js';
+import { buttonStates, stateModifier, stateSelector } from '../js/button-states.js';
+import { websitePrimitiveName, websiteRoleName } from '../js/website-token-names.js';
+import { STUDIO_ASSETS, ASSET_VARIANTS, assetButtonCSS } from '../js/studio-assets.js';
+import { normalizeConfig } from '../js/studio-config.js';
 import { SEMANTIC_ROLES, MAX_SEMANTIC_ROLES, orderSemanticRoles, isAdvancedRole } from '../js/semantic-roles.js';
 import { SITE_DEFAULTS, SITE_BRANDS, SITE_BRAND_REFERENCES, SITE_SOURCES, defaultColor } from '../js/theme-defaults.js';
 
@@ -14,7 +20,7 @@ const config = () => ({
     anchors: [{ name: 'Primary action', hex: '#234567' }, { name: 'Surface', hex: '#FFFFFF' }, { name: 'Error', hex: '#B42318' }]
 });
 
-test('default palette uses Neutrals and two brands from the supplied theme', async () => {
+test('default palette includes Neutrals and every supplied brand colour', async () => {
     const css = await readFile('samples/tokens.css', 'utf8');
     const references = [...css.matchAll(/--(brand-[a-z-]+):\s*(#[0-9A-Fa-f]{6});/g)];
     assert.equal(SITE_BRAND_REFERENCES.length, references.length);
@@ -22,9 +28,541 @@ test('default palette uses Neutrals and two brands from the supplied theme', asy
         assert.equal(SITE_BRAND_REFERENCES[index].cssName, `--${match[1]}`);
         assert.equal(SITE_BRAND_REFERENCES[index].hex, match[2].toUpperCase());
     }
-    assert.deepEqual(SITE_BRANDS, [['Neutrals', '#7A8188'], ['Brand 1', '#004780'], ['Brand 2', '#495965']]);
-    assert.equal(new Set(SITE_BRANDS.map(([name]) => name)).size, 3);
+    assert.deepEqual(SITE_BRANDS.slice(0, 3), [['Neutrals', '#7A8188'], ['Brand 1', '#004780'], ['Brand 2', '#495965']]);
+    assert.equal(SITE_BRANDS.length, 12);
+    assert.equal(new Set(SITE_BRANDS.map(([name]) => name)).size, 12);
+    for (const [, , hex] of references) assert.ok(SITE_BRANDS.some(([, value]) => value === hex.toUpperCase()));
     assert.ok(!SITE_BRANDS.some(([name]) => ['Primary', 'Secondary', 'Accent'].includes(name)));
+});
+
+test('custom colours can be added alongside the twelve supplied colours, up to 24', () => {
+    const brands = SITE_BRANDS.map(([name, hex]) => ({ name, hex }));
+    for (let i = 0; i < 12; i++) brands.push({ name: `Custom ${i}`, hex: '#123456' });
+    assert.equal(buildPalette({ name: 'Expanded', brands }).brands.length, 24);
+    assert.throws(() => buildPalette({ name: 'Too many', brands: [...brands, { name: 'Extra', hex: '#123456' }] }), /1 and 24/);
+});
+
+test('inserts only the selected brand or neutral ramp with all eleven shades and bindings', async () => {
+    const app = launch();
+    for (const [name, hex] of SITE_BRANDS) {
+        const palette = { name: 'Ramps', brands: [{ name, hex }] };
+        const brand = buildPalette(palette).brands[0];
+        await app.figma.ui.onmessage({ type: 'insert-ramp', palette, brandKey: brand.key, theme: 'Dark', createVariables: true });
+        assert.equal(app.messages.at(-1).type, 'success', name);
+        const root = app.page.children.at(-1);
+        assert.equal(root.name, `${name} / Colour ramp`);
+        assert.equal(root.width, 390);
+        const layers = descendants(root);
+        const shades = layers.filter(node => node.type === 'RECTANGLE');
+        assert.equal(shades.length, 11);
+        for (const [index, token] of brand.ramp.entries()) {
+            const variable = app.variables.find(variable => variable.name === token.token.replaceAll('.', '/'));
+            assert.equal(shades[index].fills[0].boundVariables.color.id, variable.id);
+            assert.ok(layers.some(node => node.type === 'TEXT' && node.characters === token.hex));
+        }
+        assert.match(root.pluginData['component-html'], /ramp-overview/);
+        assert.equal(root.explicitMode[1], 'dark');
+    }
+    assert.equal(app.page.children.length, SITE_BRANDS.length);
+    assert.equal(app.variables.length, SITE_BRANDS.length * 11);
+    assert.equal(app.document.children.length, 1, 'ramp insertion creates no category pages');
+});
+
+test('ramp insertion validates the target before writes and rolls back a failed canvas render', async () => {
+    const palette = { name: 'Ramps', brands: [{ name: 'Stone', hex: '#123456' }] };
+    for (const extra of [{ brandKey: 'missing' }, { theme: 'System' }, { palette: { ...palette, brands: [...palette.brands, { name: 'Extra', hex: '#FFFFFF' }] } }]) {
+        const app = launch();
+        await app.figma.ui.onmessage({ type: 'insert-ramp', palette, brandKey: 'stone', theme: 'Light', createVariables: true, ...extra });
+        assert.equal(app.messages.at(-1).type, 'error');
+        assert.equal(app.collections.length, 0);
+        assert.equal(app.page.children.length, 0);
+    }
+    const app = launch({ textError: true });
+    await app.figma.ui.onmessage({ type: 'insert-ramp', palette, brandKey: 'stone', theme: 'Light', createVariables: false });
+    assert.equal(app.messages.at(-1).type, 'error');
+    assert.equal(app.page.children.length, 0);
+});
+
+test('a ramp can be inserted without variables, including in a one-mode file', async () => {
+    const palette = { name: 'Ramps', brands: [{ name: 'Stone', hex: '#123456' }] };
+    for (const createVariables of [false, true]) {
+        const app = launch({ modeLimit: 1 });
+        await app.figma.ui.onmessage({ type: 'insert-ramp', palette, brandKey: 'stone', theme: 'Dark', createVariables });
+        assert.equal(app.messages.at(-1).type, 'success');
+        assert.equal(app.page.children.length, 1);
+        assert.equal(app.collections.length, createVariables ? 2 : 0);
+        if (createVariables) assert.equal(app.page.children[0].explicitMode[0], app.collections[1].id);
+    }
+});
+
+test('every role has a reusable contextual recipe in both themes', () => {
+    const palette = buildPalette({ name: 'Recipes', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS });
+    for (const role of palette.semantics) for (const theme of ['Light', 'Dark']) {
+        const recipe = componentRecipe(palette, role, theme);
+        assert.ok(recipe.html.includes(`part-${recipe.target}`), role.name);
+        assert.ok(recipe.css.includes(theme === 'Dark' ? role.hexDark : role.hex), role.name);
+        const target = recipe.styles[recipe.target];
+        assert.ok(Object.values(target).some(value => value?.token === role.token), role.name);
+        if (role.group === 'Form controls') assert.match(recipe.html, /<form[\s\S]*type="email"/);
+    }
+});
+
+test('every button variant keeps all eighteen roles visible across six states in both themes', () => {
+    const palette = buildPalette({ name: 'Buttons', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS });
+    const groups = [...new Set(palette.semantics.filter(role => role.group.endsWith(' action')).map(role => role.group))];
+    assert.equal(groups.length, 8);
+    for (const group of groups) {
+        const states = buttonStates(group);
+        const roles = palette.semantics.filter(role => role.group === group);
+        assert.equal(roles.length, 18);
+        assert.deepEqual(states.flatMap(state => [state.background, state.foreground, state.border]).sort(), roles.map(role => role.name).sort());
+        for (const selected of roles) for (const theme of ['Light', 'Dark']) {
+            const recipe = componentRecipe(palette, selected, theme);
+            assert.equal((recipe.html.match(/data-button-state=/g) ?? []).length, 6);
+            assert.equal((recipe.html.match(/data-button-role=/g) ?? []).length, 18);
+            for (const state of states) for (const [property, name] of [['background',state.background],['color',state.foreground],['border',state.border]]) {
+                const role = roles.find(role => role.name === name);
+                assert.equal(recipe.styles[state.id][property].token, role.token);
+                assert.equal(recipe.styles[state.id][property].hex, theme === 'Light' ? role.hex : role.hexDark);
+                assert.equal(recipe.styles[state.id].opacity, undefined);
+            }
+            const selectedState = states.find(state => [state.background,state.foreground,state.border].includes(selected.name));
+            assert.equal(recipe.target, selectedState.id);
+            assert.ok(recipe.learningCSS.includes(`.ds-button--${group.replace(/ action$/, '').toLowerCase()}${stateSelector(selectedState.state)}`));
+            if (selectedState.state !== 'default') assert.ok(recipe.tailwindCSS.includes(stateModifier(selectedState.state)));
+            const disabled = recipe.tree.children.find(part => part.id === 'state-disabled').children.find(part => part.id === 'action-disabled');
+            assert.equal(disabled.attributes.disabled, true);
+        }
+    }
+});
+
+test('native button cards bind all eighteen colours and preserve focus borders beneath the focus ring', async () => {
+    const palette = { name: 'Buttons', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS };
+    const resolved = buildPalette(palette);
+    const groups = [...new Set(resolved.semantics.filter(role => role.group.endsWith(' action')).map(role => role.group))];
+    for (const theme of ['Light','Dark']) {
+        const app = launch();
+        for (const group of groups) {
+            const selected = resolved.semantics.find(role => role.name === `${group === 'Text action' ? 'Text action' : group.replace(' action','')} focus`);
+            await app.figma.ui.onmessage({ type:'insert-component', palette, roleToken:selected.token, theme, createVariables:true });
+            assert.equal(app.messages.at(-1).type, 'success');
+            const root = app.page.children.at(-1), layers = descendants(root);
+            for (const state of buttonStates(group)) {
+                const button = layers.find(node => node.name === `Component / ${state.id}`);
+                for (const [part, name] of [['background',state.background],['color',state.foreground],['border',state.border]]) {
+                    const role = resolved.semantics.find(role => role.name === name);
+                    const variable = app.variables.find(variable => variable.name === role.token.replaceAll('.', '/'));
+                    const paint = part === 'background' ? button.fills[0] : part === 'border' ? button.strokes[0]
+                        : descendants(button).find(node => node.name === `${name} / Text`).fills[0];
+                    assert.equal(paint.boundVariables.color.id, variable.id, name);
+                }
+            }
+            assert.ok(layers.some(node => node.name === 'Focus ring / Button'));
+            assert.ok(layers.some(node => node.name === `Active / ${selected.name}`));
+            assert.match(layers.find(node => node.name === 'CSS block').characters, /:focus-visible/);
+            assert.match(layers.find(node => node.name === 'Tailwind block').characters, /focus-visible:/);
+            assert.equal(root.explicitMode[1], theme.toLowerCase());
+        }
+    }
+});
+
+test('CSS snippets preserve brand-step aliases and independent theme sources', () => {
+    const input = { name: 'Token lesson', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS.map(role => ({ ...role })) };
+    const focus = input.semantics.find(role => role.name === 'Focus');
+    focus.sourceLight = 'color.brand-1.500';
+    focus.sourceDark = 'color.neutrals.700';
+    const palette = buildPalette(input);
+    const recipe = componentRecipe(palette, palette.semantics.find(role => role.name === 'Focus'), 'Dark');
+    assert.match(recipe.learningCSS, /--primary-500: #004780;/);
+    assert.match(recipe.learningCSS, /--focus: var\(--primary-500\);/);
+    const darkSource = palette.tokens.find(token => token.token === 'color.neutrals.700');
+    assert.ok(recipe.learningCSS.includes(`--focus: var(${websitePrimitiveName(darkSource)});`));
+    assert.doesNotMatch(recipe.learningCSS, /--focus: #[0-9A-F]{6}/);
+    assert.match(recipe.learningCSS, /outline-color: var\(--focus\)/);
+    assert.match(recipe.learningCSS, /@media \(width >= 40rem\)/);
+    assert.match(recipe.learningCSS, /padding: var\(--space-4\)/);
+    assert.doesNotMatch(recipe.learningCSS, /--ds-/);
+    assert.match(recipe.tailwindCSS, /@theme inline/);
+    assert.match(recipe.tailwindCSS, /--color-focus: var\(--focus\)/);
+    assert.match(recipe.tailwindCSS, /outline-focus/);
+    assert.match(recipe.tailwindCSS, /p-4 sm:p-6/);
+});
+
+test('site-default sources remain explicit while teaching brand-step alternatives', () => {
+    const palette = buildPalette({ name: 'Defaults', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS });
+    const role = palette.semantics.find(role => role.name === 'Focus');
+    const recipe = componentRecipe(palette, role, 'Light');
+    assert.ok(recipe.learningCSS.includes(`--focus: ${role.hex};`));
+    assert.match(recipe.learningCSS, /Alternative assignment/);
+    assert.match(recipe.learningCSS, /--primary-500/);
+    assert.doesNotMatch(recipe.learningCSS, /--ds-site-/);
+});
+
+test('brand ramp snippets consume named step tokens and expose Tailwind utilities', () => {
+    const brand = buildPalette(config()).brands[0];
+    const snippet = brandRampSnippet(brand);
+    for (const shade of brand.ramp) {
+        const name = websitePrimitiveName(shade);
+        assert.ok(snippet.css.includes(`${name}: ${shade.hex};`));
+        assert.ok(snippet.css.includes(`--shade: var(${name});`));
+        assert.ok(snippet.tailwindCSS.includes(`--color-${name.slice(2)}: var(${name});`));
+    }
+});
+
+test('website export names come from both reference stylesheets and keep all aliases defined', async () => {
+    const files = await Promise.all(['samples/tokens.css','samples/advanced-tokens.css'].map(path => readFile(path,'utf8')));
+    for (const css of files) for (const name of ['--primary-500','--neutral-500','--space-unit','--space-4','--space-6',
+        '--button-primary-bg','--button-primary-hover','--button-primary-text','--button-primary-hover-text']) assert.ok(css.includes(`${name}:`), name);
+    const palette = buildPalette({ name:'Website', brands:SITE_BRANDS.map(([name,hex])=>({name,hex})), semantics:SITE_DEFAULTS });
+    assert.equal(websiteRoleName(palette.semantics.find(role=>role.name==='Primary action')), '--button-primary-bg');
+    assert.equal(websiteRoleName(palette.semantics.find(role=>role.name==='On primary hover')), '--button-primary-hover-text');
+    for (const role of palette.semantics) {
+        const css = componentRecipe(palette,role,'Light').learningCSS;
+        assert.doesNotMatch(css, /--ds-/);
+        const definitions = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map(match=>match[1]));
+        for (const match of css.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(definitions.has(match[1]), `${role.name}: ${match[1]}`);
+        assert.doesNotMatch(componentRecipe(palette,role,'Light').websiteCSS, /--ds-/);
+    }
+});
+
+test('generated shades never replace differently valued original website ramp steps', () => {
+    assert.equal(websitePrimitiveName({token:'color.brand-1.500',hex:'#004780'}), '--primary-500');
+    assert.equal(websitePrimitiveName({token:'color.brand-1.700',hex:'#002A50'}), '--brand-1-700');
+    assert.equal(websitePrimitiveName({token:'color.site.093156',hex:'#093156'}), '--primary-700');
+    assert.equal(websitePrimitiveName({token:'color.primary.700',hex:'#002A50'}), '--custom-primary-700');
+});
+
+test('checkout retains all thirteen surface roles when selecting any surface in either theme', () => {
+    const palette = buildPalette({ name: 'Checkout', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS });
+    const surfaces = palette.semantics.filter(role => role.group === 'Surfaces');
+    assert.equal(surfaces.length, 13);
+    assert.deepEqual(Object.values(CHECKOUT_SURFACES).sort(), surfaces.map(role => role.name).sort());
+    for (const selected of surfaces) for (const theme of ['Light', 'Dark']) {
+        const recipe = componentRecipe(palette, selected, theme);
+        for (const tag of ['header', 'main', 'footer']) assert.match(recipe.html, new RegExp(`<${tag}\\b`));
+        for (const [id, name] of Object.entries(CHECKOUT_SURFACES)) {
+            const role = surfaces.find(role => role.name === name);
+            assert.equal(recipe.styles[id].background.token, role.token);
+            assert.equal(recipe.styles[id].background.hex, theme === 'Light' ? role.hex : role.hexDark);
+            assert.ok(recipe.css.includes(`--${role.key}:`));
+        }
+        assert.equal(CHECKOUT_SURFACES[recipe.target], selected.name);
+        assert.equal(recipe.styles.card.background.token, surfaces.find(role => role.name === 'Background').token);
+    }
+});
+
+test('shipping card retains all eight text roles and their current assignments in either theme', () => {
+    const input = { name: 'Shipping', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS.map(role => ({ ...role })) };
+    input.semantics.find(role => role.name === 'Text subtle').sourceLight = 'color.brand-1.700';
+    const palette = buildPalette(input);
+    const textRoles = palette.semantics.filter(role => role.group === 'Text');
+    assert.equal(textRoles.length, 8);
+    assert.deepEqual(Object.values(SHIPPING_TEXT).sort(), textRoles.map(role => role.name).sort());
+    for (const selected of textRoles) for (const theme of ['Light', 'Dark']) {
+        const recipe = componentRecipe(palette, selected, theme);
+        assert.equal(recipe.family, 'shipping');
+        for (const [id, name] of Object.entries(SHIPPING_TEXT)) {
+            const role = textRoles.find(role => role.name === name);
+            assert.equal(recipe.styles[id].color.token, role.token);
+            assert.equal(recipe.styles[id].color.hex, theme === 'Light' ? role.hex : role.hexDark);
+            assert.ok(recipe.html.includes(`data-preview-role="${name}"`));
+        }
+        assert.equal(SHIPPING_TEXT[recipe.target], selected.name);
+        assert.equal(recipe.styles['inverse-area'].background.token, 'color.semantic.surface-inverse');
+        assert.equal(recipe.styles['disabled-copy'].opacity, undefined, 'disabled text preserves its exact assigned colour');
+        assert.match(recipe.css, /\.part-instructions::placeholder/);
+    }
+});
+
+test('inserted shipping card binds all eight text roles in both variable modes', async () => {
+    const app = launch();
+    const palette = { name: 'Shipping', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS };
+    for (const theme of ['Light', 'Dark']) {
+        await app.figma.ui.onmessage({ type: 'insert-component', palette, roleToken: 'color.semantic.text', theme, createVariables: true });
+        assert.equal(app.messages.at(-1).type, 'success');
+        const root = app.page.children.at(-1);
+        const layers = descendants(root);
+        for (const role of buildPalette(palette).semantics.filter(role => role.group === 'Text')) {
+            const label = layers.find(node => node.name === `${role.name} / Text`);
+            assert.ok(label, role.name);
+            const variable = app.variables.find(variable => variable.name === role.token.replaceAll('.', '/'));
+            assert.equal(label.fills[0].boundVariables.color.id, variable.id);
+            assert.ok(layers.some(node => node.pluginData?.['semantic-role'] === role.token));
+        }
+        assert.equal(root.explicitMode[1], theme.toLowerCase());
+    }
+});
+
+test('inserted checkout has native header, main, footer and all thirteen theme-bound surfaces', async () => {
+    const app = launch();
+    const palette = { name: 'Checkout', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS };
+    for (const theme of ['Light', 'Dark']) {
+        await app.figma.ui.onmessage({ type: 'insert-component', palette, roleToken: 'color.semantic.surface', theme, createVariables: true });
+        assert.equal(app.messages.at(-1).type, 'success');
+        const root = app.page.children.at(-1);
+        const layers = descendants(root);
+        for (const [id, name] of Object.entries(CHECKOUT_SURFACES)) {
+            const layer = layers.find(node => node.name === `Component / ${id}`);
+            assert.ok(layer, name);
+            const role = buildPalette(palette).semantics.find(role => role.name === name);
+            const variable = app.variables.find(variable => variable.name === role.token.replaceAll('.', '/'));
+            assert.equal(layer.fills[0].boundVariables.color.id, variable.id, name);
+        }
+        assert.equal(root.explicitMode[1], theme.toLowerCase());
+    }
+});
+
+test('mobile site covers all 254 roles and exports mobile layers with lossless chunked source', async () => {
+    const input = { name: 'Mobile site', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS };
+    const palette = buildPalette(input);
+    for (const theme of ['Light', 'Dark']) {
+        const role = palette.semantics.find(role => role.name === 'Control text');
+        const recipe = componentRecipe(palette, role, theme, { site: true });
+        const parts = [];
+        const walk = part => { parts.push(part); part.children.forEach(walk); };
+        walk(recipe.tree);
+        assert.equal(new Set(parts.map(part => part.id)).size, parts.length, 'unique selectors');
+        assert.deepEqual([...new Set(parts.map(part => part.attributes['data-preview-token']).filter(Boolean))].sort(), palette.semantics.map(role => role.token).sort());
+        assert.equal(parts.filter(part => part.tag === 'details').length, 15);
+        assert.ok(parts.some(part => part.id === recipe.target));
+        const app = launch();
+        await app.figma.ui.onmessage({ type: 'insert-component', palette: input, roleToken: role.token, theme, exampleKind: 'site', createVariables: true });
+        assert.equal(app.messages.at(-1).type, 'success');
+        const root = app.page.children.at(-1), layers = descendants(root);
+        assert.equal(root.width, 390);
+        assert.equal(root.layoutMode, 'VERTICAL');
+        assert.equal(layers.find(layer=>layer.name==='Component / header-top').layoutMode,'HORIZONTAL');
+        assert.equal(layers.find(layer=>layer.name==='Component / header-tools').width,60);
+        assert.ok(!layers.some(layer=>layer.name==='Component / header-menu'),'390px native header uses visible navigation');
+        for (const layer of layers) {
+            assert.ok(layer.width > 0 && layer.width <= 390, `${layer.name}: ${layer.width}`);
+            if (layer.type === 'FRAME' && !layer.pluginData?.['asset-graphic'] && layer.layoutPositioning !== 'ABSOLUTE' && layer.parent.layoutMode === 'VERTICAL') {
+                assert.equal(layer.layoutAlign, 'STRETCH', layer.name);
+                assert.equal(layer.width, layer.parent.width - (layer.parent.paddingLeft ?? 0) - (layer.parent.paddingRight ?? 0), layer.name);
+            }
+        }
+        const readSource = key => {
+            const value = root.pluginData[key];
+            if (!value.startsWith('{')) return value;
+            const manifest = JSON.parse(value);
+            return Array.from({length:manifest.chunks}, (_, index) => root.pluginData[manifest.prefix + index]).join('');
+        };
+        assert.equal(readSource('component-html'), recipe.html);
+        assert.ok(readSource('component-css').includes('max-inline-size: none'));
+        assert.equal(layers.find(layer => layer.name === 'Active / Control text').parent.pluginData['semantic-role'], role.token);
+    }
+    const html = await readFile('samples/mobile-site.html', 'utf8');
+    assert.match(html, /href="mobile-site.css"/);
+    assert.match(html, /href="mobile-site-tokens.css"/);
+    assert.doesNotMatch(html, /<style>/);
+});
+
+test('inserts a contextual form on the current page with stored CSS and theme bindings', async () => {
+    const app = launch();
+    const palette = { name: 'Recipes', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS };
+    await app.figma.ui.onmessage({ type: 'insert-component', palette, roleToken: 'color.semantic.control-background', theme: 'Dark', createVariables: true });
+    assert.equal(app.messages.at(-1).type, 'success');
+    assert.equal(app.document.children.length, 1, 'insertion creates no category pages');
+    const card = app.page.children[0];
+    assert.match(card.name, /Control background \/ Dark \/ form/);
+    assert.match(card.pluginData['component-css'], /--control-background/);
+    assert.match(card.pluginData['component-html'], /<form/);
+    assert.ok(descendants(card).some(node => node.type === 'TEXT' && node.characters === 'Email address'));
+    assert.deepEqual(Array.from(card.explicitMode), [app.collections[0].id, 'dark']);
+    const field = descendants(card).find(node => node.name === 'Component / field');
+    const variable = app.variables.find(variable => variable.name === 'color/semantic/control-background');
+    assert.equal(field.fills[0].boundVariables.color.id, variable.id);
+});
+
+test('configured buttons use semantic state tokens, geometry, icons and typography in native exports', async () => {
+    const input={name:'Configured',brands:SITE_BRANDS.map(([name,hex])=>({name,hex})),semantics:SITE_DEFAULTS};
+    const config=normalizeConfig({foundations:{spacing:6,fontFamily:'Roboto',fontSize:16,lineHeight:1.6},button:{variant:'Success',state:'focus',radius:16,paddingX:24,paddingY:10,icon:'check'}});
+    const palette=buildPalette(input),role=palette.semantics.find(role=>role.name==='Success focus');
+    const recipe=componentRecipe(palette,role,'Dark',{kind:'button',configuration:config});
+    assert.equal(recipe.styles['action-focus'].radius,16);
+    assert.equal(recipe.styles['action-focus'].paddingInline,24);
+    assert.equal(recipe.styles['action-focus'].padding,10);
+    assert.equal(recipe.tree.children.filter(part=>part.attributes['data-button-card']).length,1);
+    assert.match(recipe.html,/configured-button-icon/);
+    assert.match(recipe.learningCSS,/--button-success-focus/);
+    assert.match(recipe.websiteCSS,/--font-body:"Roboto"/);
+    const app=launch();
+    await app.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:role.token,theme:'Dark',exampleKind:'button',configuration:config,createVariables:true});
+    assert.equal(app.messages.at(-1).type,'success');
+    const root=app.page.children[0],layers=descendants(root),button=layers.find(layer=>layer.name==='Component / action-focus');
+    assert.equal(root.width,390);
+    assert.equal(button.cornerRadius,16);
+    assert.equal(button.paddingLeft,24);
+    assert.equal(button.paddingTop,10);
+    assert.equal(button.layoutMode,'HORIZONTAL');
+    assert.ok(layers.some(layer=>layer.pluginData?.['asset-graphic']==='check'));
+    assert.ok(layers.filter(layer=>layer.type==='TEXT').every(layer=>layer.fontName.family==='Roboto' && layer.lineHeight.value===160));
+    assert.equal(JSON.parse(root.pluginData['component-recipe']).configuration.button.radius,16);
+    const variable=app.variables.find(variable=>variable.name==='color/semantic/success-focus');
+    assert.equal(button.fills[0].boundVariables.color.id,variable.id);
+    for(const layer of layers.filter(layer=>layer.type==='FRAME' && layer.layoutMode==='HORIZONTAL')) {
+        const children=layer.children.filter(child=>child.layoutPositioning!=='ABSOLUTE');
+        assert.ok(children.reduce((sum,child)=>sum+child.width,0)+Math.max(0,children.length-1)*layer.itemSpacing+(layer.paddingLeft??0)+(layer.paddingRight??0)<=layer.width+.01,layer.name);
+    }
+});
+
+test('header and asset configuration export independently of the mini site', async () => {
+    const input={name:'Layouts',brands:SITE_BRANDS.map(([name,hex])=>({name,hex})),semantics:SITE_DEFAULTS};
+    const configuration=normalizeConfig({foundations:{spacing:6},header:{brand:'NORTH / STUDIO',tagline:'Made for everyday.',showBag:false,showMenu:false,showNavigation:false}});
+    const app=launch();
+    await app.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:'color.semantic.header-background',theme:'Light',exampleKind:'header',configuration,createVariables:false});
+    assert.equal(app.messages.at(-1).type,'success');
+    const header=app.page.children[0],layers=descendants(header);
+    assert.ok(layers.some(layer=>layer.characters==='NORTH / STUDIO'));
+    assert.ok(!layers.some(layer=>['Component / main','Component / header-bag','Component / site-nav','Component / header-menu'].includes(layer.name)));
+    assert.equal(layers.find(layer=>layer.name==='Component / header').paddingLeft,24);
+    await app.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:'color.semantic.surface',theme:'Dark',exampleKind:'asset',assetKey:'heart',configuration,createVariables:false});
+    assert.equal(app.messages.at(-1).type,'success');
+    const asset=app.page.children.at(-1),parts=descendants(asset);
+    assert.ok(parts.some(layer=>layer.pluginData?.['asset-graphic']==='heart'));
+    assert.ok(!parts.some(layer=>layer.name==='Component / header'));
+    assert.equal(asset.width,390);
+});
+
+test('invalid component configuration and asset selections fail before document writes', async () => {
+    assert.throws(()=>normalizeConfig({button:{radius:-1}}),/radius/);
+    assert.throws(()=>normalizeConfig({foundations:{fontFamily:'unknown'}}),/Inter or Roboto/);
+    const input={name:'Invalid',brands:SITE_BRANDS.map(([name,hex])=>({name,hex})),semantics:SITE_DEFAULTS};
+    for(const extra of [
+        {configuration:{button:{paddingX:100}}},
+        {exampleKind:'asset',assetKey:'__proto__'},
+        {exampleKind:'header'},
+        {exampleKind:'button',configuration:{button:{variant:'Success'}}}
+    ]) {
+        const app=launch();
+        await app.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:'color.semantic.surface',theme:'Light',createVariables:true,...extra});
+        assert.equal(app.messages.at(-1).type,'error');
+        assert.equal(app.variables.length,0);
+        assert.equal(app.page.children.length,0);
+    }
+});
+
+test('Studio assets reuse reference artwork/buttons and export editable SVGs with mobile dimensions', async () => {
+    const input = { name:'Assets', brands:SITE_BRANDS.map(([name,hex])=>({name,hex})), semantics:SITE_DEFAULTS };
+    const palette = buildPalette(input);
+    const reference = await readFile('samples/site.html','utf8');
+    const extracted = decodeURIComponent(reference.match(/<img src="data:image\/svg\+xml;charset=utf-8,([^"]+)"/)[1]);
+    assert.equal(STUDIO_ASSETS['site-concept'].svg, extracted);
+    assert.match(assetButtonCSS(palette), /aria-busy/);
+    assert.match(assetButtonCSS(palette), /prefers-reduced-motion/);
+    for (const theme of ['Light','Dark']) {
+        const role = palette.semantics.find(role=>role.name==='Surface');
+        const recipe = componentRecipe(palette,role,theme);
+        const parts = [];
+        const visit = part => {parts.push(part);part.children.forEach(visit)};
+        visit(recipe.tree);
+        assert.equal(parts.filter(part=>part.attributes['data-site-screen']==='assets').length,1);
+        for(const variant of ASSET_VARIANTS) assert.ok(parts.some(part=>part.id===`asset-button-${variant.toLowerCase()}`));
+        for(const size of ['sm','md','lg']) assert.ok(parts.some(part=>part.id===`asset-size-${size}`));
+        assert.equal(parts.find(part=>part.id==='asset-disabled').attributes.disabled,true);
+        for(const part of parts.filter(part=>part.tag==='img')) {
+            assert.ok('alt' in part.attributes);
+            assert.match(part.attributes.src,/^data:image\/svg\+xml/);
+        }
+        assert.match(recipe.html,/class="part-action ds-button ds-button--primary ds-button--lg"/);
+        assert.match(recipe.websiteCSS,/background-color: var\(--button-primary-bg\)/);
+        const app = launch();
+        await app.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:role.token,theme,createVariables:false});
+        assert.equal(app.messages.at(-1).type,'success');
+        const layers = descendants(app.page.children[0]);
+        for(const key of Object.keys(STUDIO_ASSETS)) {
+            const graphic = layers.find(node=>node.pluginData?.['asset-graphic']===key);
+            assert.ok(graphic,key);
+            assert.ok(graphic.width<=390);
+            assert.match(graphic.svg,/<svg/);
+        }
+    }
+});
+
+test('address example includes all thirteen border and focus roles for every selection and theme', () => {
+    const palette = buildPalette({ name: 'Address', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS });
+    const borders = palette.semantics.filter(role => role.group === 'Borders and focus');
+    assert.equal(borders.length, 13);
+    assert.deepEqual(Object.values(ADDRESS_BORDERS).sort(), borders.map(role => role.name).sort());
+    for (const selected of borders) for (const theme of ['Light', 'Dark']) {
+        const recipe = componentRecipe(palette, selected, theme);
+        assert.equal(recipe.family, 'address');
+        for (const [id, name] of Object.entries(ADDRESS_BORDERS)) {
+            const role = borders.find(role => role.name === name);
+            const value = recipe.styles[id][name === 'Focus' ? 'outline' : 'border'];
+            assert.equal(value.token, role.token);
+            assert.equal(value.hex, theme === 'Light' ? role.hex : role.hexDark);
+        }
+        assert.equal(ADDRESS_BORDERS[recipe.target], selected.name);
+        assert.ok(recipe.learningCSS.includes(selected.name));
+        assert.ok(recipe.learningCSS.includes(theme === 'Light' ? selected.hex : selected.hexDark));
+        assert.ok(recipe.css.includes(`border: 2px dotted ${ACTIVE_COLOR}`));
+        assert.equal(recipe.styles[recipe.target].opacity, undefined);
+    }
+});
+
+test('Figma export includes the full address card, selected CSS, and a separate Active marker', async () => {
+    const palette = { name: 'Address', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS };
+    for (const theme of ['Light', 'Dark']) {
+        const app = launch();
+        await app.figma.ui.onmessage({ type: 'insert-component', palette, roleToken: 'color.semantic.focus', theme, createVariables: true });
+        assert.equal(app.messages.at(-1).type, 'success');
+        assert.equal(app.page.children.length, 1);
+        const root = app.page.children[0], layers = descendants(root);
+        assert.equal(root.layoutMode, 'VERTICAL');
+        assert.equal(root.width, 390);
+        const recipe = componentRecipe(buildPalette(palette), buildPalette(palette).semantics.find(role => role.name === 'Focus'), theme);
+        assert.equal(layers.find(node => node.name === 'CSS block').characters, recipe.learningCSS);
+        assert.ok(layers.some(node => node.name === 'CSS / Focus'));
+        assert.doesNotMatch(root.pluginData['component-css'], /--ds-/);
+        const active = layers.find(node => node.name === 'Active / Focus');
+        assert.equal(active.parent.name, 'Component / focus-target');
+        assert.equal(active.layoutPositioning, 'ABSOLUTE');
+        assert.deepEqual(Array.from(active.dashPattern), [1, 3]);
+        assert.equal(active.locked, true);
+        assert.deepEqual(JSON.parse(JSON.stringify(active.strokes[0].color)), { r: 243/255, g: 115/255, b: 39/255 });
+        for (const [id, name] of Object.entries(ADDRESS_BORDERS)) {
+            const part = layers.find(node => node.name === `Component / ${id}`);
+            const variable = app.variables.find(variable => variable.name === `color/semantic/${name.toLowerCase().replaceAll(' ', '-')}`);
+            assert.equal(part.strokes[0].boundVariables.color.id, variable.id, name);
+        }
+    }
+});
+
+test('component insertion validates role/theme before writes and removes partial output on failure', async () => {
+    const palette = { name: 'Recipes', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS };
+    for (const overrides of [{ roleToken: 'missing' }, { theme: 'System' }]) {
+        const app = launch();
+        await app.figma.ui.onmessage({ type: 'insert-component', palette, roleToken: 'color.semantic.control-background', theme: 'Light', createVariables: true, ...overrides });
+        assert.equal(app.messages.at(-1).type, 'error');
+        assert.equal(app.collections.length, 0);
+        assert.equal(app.page.children.length, 0);
+    }
+    const app = launch({ textError: true });
+    await app.figma.ui.onmessage({ type: 'insert-component', palette, roleToken: 'color.semantic.control-background', theme: 'Light', createVariables: false });
+    assert.equal(app.messages.at(-1).type, 'error');
+    assert.equal(app.page.children.length, 0);
+});
+
+test('every category can insert its contextual recipe without variables', async () => {
+    const app = launch();
+    const palette = { name: 'Contexts', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })), semantics: SITE_DEFAULTS };
+    const resolved = buildPalette(palette);
+    const groups = new Set();
+    for (const role of resolved.semantics) {
+        if (groups.has(role.group)) continue;
+        groups.add(role.group);
+        await app.figma.ui.onmessage({ type: 'insert-component', palette, roleToken: role.token, theme: 'Light', createVariables: false });
+        assert.equal(app.messages.at(-1).type, 'success', role.name);
+        const card = app.page.children.at(-1);
+        assert.ok(descendants(card).some(node => node.type === 'TEXT'));
+        assert.match(storedSource(card, 'component-html'), /class="part-card"/);
+        assert.ok(descendants(card).some(node => node.name === 'CSS block'));
+        assert.ok(descendants(card).some(node => node.name === 'Tailwind block' && node.characters.includes('@theme inline')));
+        assert.ok(descendants(card).some(node => node.name === `Active / ${role.name}`));
+    }
+    assert.equal(app.page.children.length, 15);
+    assert.equal(app.collections.length, 0);
 });
 
 function launch({ fontError = false, textError = false, reactionError = false, modeLimit = Infinity, modeError = null } = {}) {
@@ -57,7 +595,10 @@ function launch({ fontError = false, textError = false, reactionError = false, m
                 figma.currentPage.appendChild(instance);
                 return instance;
             },
-            setPluginData(key, value) { this.pluginData = { [key]: value }; },
+            setPluginData(key, value) {
+                assert.ok(Buffer.byteLength(key + value, 'utf8') < 99000, 'Figma plugin data entry must stay below 100 kB');
+                this.pluginData = { ...this.pluginData, [key]: value };
+            },
             setExplicitVariableModeForCollection(collection, id) { this.explicitMode = [collection.id, id]; },
             remove() {
                 if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1);
@@ -92,6 +633,16 @@ function launch({ fontError = false, textError = false, reactionError = false, m
             loadedFonts.push(font);
         },
         createFrame() { const value = node('FRAME'); this.currentPage.appendChild(value); return value; },
+        createNodeFromSvg(svg) {
+            assert.match(svg, /^<svg/);
+            const value = node('FRAME');
+            value.svg = svg;
+            value.width = Number(svg.match(/width="(\d+)"/)[1]);
+            value.height = Number(svg.match(/height="(\d+)"/)[1]);
+            value.rescale = factor => { value.width *= factor; value.height *= factor; };
+            this.currentPage.appendChild(value);
+            return value;
+        },
         createComponent() { const value = node('COMPONENT'); this.currentPage.appendChild(value); return value; },
         combineAsVariants(components, parent) {
             const set = node('COMPONENT_SET'); parent.appendChild(set);
@@ -100,7 +651,7 @@ function launch({ fontError = false, textError = false, reactionError = false, m
         },
         createRectangle() { const value = node('RECTANGLE'); this.currentPage.appendChild(value); return value; },
         createText() {
-            assert.ok(loadedFonts.some(font => font.family === 'Inter' && font.style === 'Regular'), 'font must load before text creation');
+            assert.ok(loadedFonts.some(font => ['Inter','Roboto'].includes(font.family) && font.style === 'Regular'), 'font must load before text creation');
             if (textError) throw new Error('Text creation failed');
             const value = node('TEXT'); this.currentPage.appendChild(value); return value;
         },
@@ -147,6 +698,12 @@ function launch({ fontError = false, textError = false, reactionError = false, m
 }
 
 function descendants(node) { return node.children.flatMap(child => [child, ...descendants(child)]); }
+function storedSource(node, key) {
+    const value = node.pluginData[key];
+    if (!value.startsWith('{')) return value;
+    const manifest = JSON.parse(value);
+    return Array.from({length:manifest.chunks}, (_, index) => node.pluginData[manifest.prefix + index]).join('');
+}
 
 test('creates native frames, editable text, and swatches bound to brand and UI-role variables', async () => {
     const app = launch();
@@ -159,7 +716,7 @@ test('creates native frames, editable text, and swatches bound to brand and UI-r
     assert.equal(app.page.children.length, 1);
     const board = app.page.children[0];
     assert.equal(board.name, 'Acme / Color tokens');
-    assert.equal(board.width, 1280);
+    assert.equal(board.width, 390);
     assert.equal(board.layoutMode, 'VERTICAL');
     assert.equal(board.explicitMode[1], 'light');
     assert.equal(app.page.selection[0], board);
@@ -278,7 +835,7 @@ test('palette names normalize predictably and duplicate token names are rejected
     duplicate.brands.push({ name: 'PRIMARY!', hex: '#112233' });
     assert.throws(() => buildPalette(duplicate), /distinct names/);
     const empty = config(); empty.brands = [];
-    assert.throws(() => buildPalette(empty), /1 and 12/);
+    assert.throws(() => buildPalette(empty), /1 and 24/);
 });
 
 test('semantic roles are Figma aliases to selected shades from any brand ramp', async () => {
@@ -401,8 +958,8 @@ test('canvas rows grow around long labels and every child fits within its parent
         const height = heightAuto ? requiredHeight : node.height;
         assert.ok(requiredWidth <= width + .01, `horizontal overflow in ${node.name}`);
         assert.ok(requiredHeight <= height + .01, `vertical overflow in ${node.name}: ${requiredHeight} > ${height}`);
+        if (node.name.startsWith('Role /')) rows++;
         if (horizontal) {
-            rows++;
             assert.equal(node.counterAxisSizingMode, 'AUTO', `${node.name} must hug its tallest card`);
         }
         return { width, height };
@@ -441,7 +998,7 @@ test('site defaults generate fifteen category pages, paired themes, and valid in
     for (const page of app.document.children.slice(1)) {
         const boards = page.children.filter(node => node.type === 'FRAME');
         assert.equal(boards.length, 2);
-        assert.ok(boards.every(board => board.width === 1280));
+        assert.ok(boards.every(board => board.width === 390));
         assert.equal(boards[0].explicitMode[1], 'light');
         assert.equal(boards[1].explicitMode[1], 'dark');
         for (const board of boards) {
@@ -586,8 +1143,8 @@ test('ramps preserve exact brand colors, remain ordered, and fit the sRGB gamut'
     }
 });
 
-test('brand ramps render as continuous strips with aligned shade properties', async () => {
-    const input = config();
+test('brand ramps render continuous strips and full-width mobile shade details', async () => {
+    const input = { name: 'All brand colours', brands: SITE_BRANDS.map(([name, hex]) => ({ name, hex })) };
     const { brands } = buildPalette(input);
     const app = launch();
     await app.send(input);
@@ -597,16 +1154,16 @@ test('brand ramps render as continuous strips with aligned shade properties', as
         const family = layers.find(node => node.name === `${brand.name} / Ramp`);
         const strip = family.children.find(node => node.name === 'Shades 50–950');
         const details = family.children.find(node => node.name === 'Shade details');
-        for (const row of [strip, details]) {
-            assert.equal(row.layoutMode, 'HORIZONTAL');
-            assert.equal(row.itemSpacing, 0);
-            assert.equal(row.children.length, 11);
-            assert.ok(Math.abs(row.children.reduce((sum, node) => sum + node.width, 0) - row.width) < .01);
-        }
+        assert.equal(strip.layoutMode, 'HORIZONTAL');
+        assert.equal(strip.itemSpacing, 0);
+        assert.equal(strip.children.length, 11);
+        assert.ok(Math.abs(strip.children.reduce((sum, node) => sum + node.width, 0) - strip.width) < .01);
+        assert.equal(details.layoutMode, 'VERTICAL');
+        assert.equal(details.children.length, 11);
         for (const [index, { step, hex, rgb, token }] of brand.ramp.entries()) {
             const tile = strip.children[index];
             const column = details.children[index];
-            assert.equal(tile.width, column.width);
+            assert.equal(column.width, details.width);
             assert.equal(tile.type, 'RECTANGLE');
             assert.equal(tile.name, `Shade ${step}`);
             assert.equal(tile.strokes, undefined);
@@ -665,8 +1222,8 @@ test('bundled UI previews ramps, sends current colors, and prevents duplicate su
     const groups = elements.get('semantic-list').children;
     assert.equal(groups.length, 15);
     for (const group of groups) {
-        const core = group.children[1];
-        const advanced = group.children[2];
+        const core = group.children.find(node => node.className === 'color-list');
+        const advanced = group.children.find(node => node.className === 'advanced-roles');
         assert.ok(core.children.length > 0);
         assert.equal(advanced.className, 'advanced-roles');
         assert.equal(advanced.open, false);
@@ -682,24 +1239,33 @@ test('bundled UI previews ramps, sends current colors, and prevents duplicate su
             assert.equal(isAdvancedRole(SITE_DEFAULTS.find(role => role.name === name)), true);
         }
     }
-    assert.match(elements.get('site-preview').srcdoc, /<script>[\s\S]*<\/script>/);
-    assert.doesNotMatch(elements.get('site-preview').srcdoc, /href="tokens.css"/);
-    elements.get('preview-page').value = 'advanced';
-    elements.get('preview-page').listeners.change();
-    assert.match(elements.get('site-preview').srcdoc, /Web Design Field Guide/);
-    assert.doesNotMatch(elements.get('site-preview').srcdoc, /href="tokens.css"/);
-    elements.get('preview-page').value = 'basic';
-    elements.get('preview-page').listeners.change();
+    assert.match(elements.get('component-preview').srcdoc, /The Weekend Kit/);
+    assert.ok(!elements.has('preview-page'));
+    const roleCards = descendants(elements.get('semantic-list')).filter(node => node.className === 'semantic-card');
+    for (const card of roleCards) {
+        assert.equal(card.children[1].className, 'role-shades');
+        assert.equal(card.children[1].open, undefined);
+        assert.equal(card.children[1].children[1].children.filter(node => node.label).length, SITE_BRANDS.length);
+    }
+    const fieldCard = roleCards.find(card => card.children[0].children[1].value === 'Control background');
+    fieldCard.children[0].children[1].listeners.click();
+    assert.match(elements.get('component-preview').srcdoc, /<form/);
+    assert.match(elements.get('component-css').textContent, /--control-background/);
     assert.equal(elements.get('brand-list').children.length, SITE_BRANDS.length);
-    assert.equal(elements.get('brand-list').children[0].children[1].children[0].children.length, 11);
-    const firstShade = elements.get('brand-list').children[0].children[1].children[0].children[0];
-    assert.equal(firstShade.children[1].textContent, '50');
-    assert.equal(firstShade.children[2].textContent, RampGenerator.generate('#7A8188')[0].hex);
-    assert.match(firstShade.children[3].textContent, /^RGB /);
-    assert.match(firstShade.children[4].textContent, /^oklch\(/);
-    assert.equal(firstShade.children[5].textContent, 'color.neutrals.50');
+    assert.equal(elements.get('brand-count').textContent, '(12/24)');
+    const neutralName = elements.get('brand-list').children[0].children[0].children[1];
+    assert.equal(neutralName.listeners.pointerenter, undefined);
+    neutralName.listeners.click();
+    assert.equal(elements.get('component-title').textContent, 'Neutrals');
+    assert.equal((elements.get('component-preview').srcdoc.match(/class="ramp-swatch /g) ?? []).length, 11);
+    assert.match(elements.get('component-preview').srcdoc, /color.neutrals.50/);
+    assert.match(elements.get('component-preview').srcdoc, /#7A8188/);
+    fieldCard.children[0].children[1].listeners.click();
+    assert.equal(elements.get('add-brand').disabled, false);
     elements.get('add-brand').listeners.click();
     assert.equal(elements.get('brand-list').children.length, SITE_BRANDS.length + 1);
+    assert.equal(elements.get('brand-group').open, true);
+    assert.equal(elements.get('brand-count').textContent, '(13/24)');
     const submit = () => elements.get('palette-form').listeners.submit({ preventDefault() {} });
     submit(); submit();
     assert.equal(messages.length, 1);
@@ -713,7 +1279,7 @@ test('bundled UI previews ramps, sends current colors, and prevents duplicate su
     assert.equal(elements.get('status').textContent, 'Created on canvas');
     assert.equal(elements.get('create-palette').disabled, false);
     const surfaces = groups.find(group => group.children[0].textContent.startsWith('Surfaces'));
-    const includeSurfaces = surfaces.children[2].children[1].children[0];
+    const includeSurfaces = surfaces.children.find(node => node.className === 'advanced-roles').children[1].children[0];
     includeSurfaces.checked = true;
     includeSurfaces.listeners.change();
     const themeSelect = elements.get('edit-theme');
@@ -729,7 +1295,7 @@ test('bundled UI previews ramps, sends current colors, and prevents duplicate su
     primaryName.listeners.input();
     const semanticCards = descendants(elements.get('semantic-list')).filter(node => node.className === 'semantic-card');
     const focusCard = semanticCards.find(node => node.children[0].children[1].value === 'Focus');
-    const focusSelect = focusCard.children[1];
+    const focusSelect = focusCard.children[1].children[1];
     const firstOption = focusSelect.children[0];
     focusSelect.value = 'color.brand-3.700';
     focusSelect.listeners.change();
@@ -742,7 +1308,16 @@ test('bundled UI previews ramps, sends current colors, and prevents duplicate su
     window.onmessage({ data: { pluginMessage: { type: 'success', message: 'Created' } } });
     const removeBrand = elements.get('brand-list').children.at(-1).children[0].children[3];
     removeBrand.listeners.click();
+    assert.equal(elements.get('brand-count').textContent, '(12/24)');
     submit();
     assert.equal(messages.length, 3, 'a removed source must be reassigned before submission');
     assert.match(elements.get('status').textContent, /Select a ramp shade/);
+    neutralName.listeners.focus();
+    elements.get('insert-component').listeners.click();
+    elements.get('insert-component').listeners.click();
+    assert.equal(messages.length, 4, 'ramp insertion is independent of incomplete semantic assignments and blocks duplicates');
+    assert.equal(messages[3].type, 'insert-ramp');
+    assert.equal(messages[3].brandKey, 'neutrals');
+    assert.equal(messages[3].palette.brands.length, 1);
+    assert.equal(messages[3].palette.semantics, undefined);
 });

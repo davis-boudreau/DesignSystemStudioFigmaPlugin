@@ -1,4 +1,5 @@
 import { RampGenerator } from "./ramp-generator.js";
+import { MAX_BRAND_COLORS } from "./limits.js";
 import { MAX_SEMANTIC_ROLES, orderSemanticRoles, isAdvancedRole } from "./semantic-roles.js";
 import { SITE_SOURCES, keyOf } from "./theme-defaults.js";
 
@@ -20,8 +21,8 @@ export function buildFoundation(input) {
     if (!input || typeof input.name !== "string" || !input.name.trim() || input.name.trim().length > 100) {
         throw new Error("Enter a palette name of 1–100 characters.");
     }
-    if (!Array.isArray(input.brands) || !input.brands.length || input.brands.length > 12) {
-        throw new Error("Add between 1 and 12 brand colors.");
+    if (!Array.isArray(input.brands) || !input.brands.length || input.brands.length > MAX_BRAND_COLORS) {
+        throw new Error(`Add between 1 and ${MAX_BRAND_COLORS} brand colors.`);
     }
     if (input.anchors !== undefined && (!Array.isArray(input.anchors) || input.anchors.length > 12)) {
         throw new Error("Use up to 12 UI anchors.");

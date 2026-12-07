@@ -2,10 +2,12 @@ import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { extractPreviewAssets } from './extract-preview-assets.mjs';
+import { buildFonts } from './build-fonts.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 process.chdir(root);
 await extractPreviewAssets();
+await buildFonts();
 
 // Figma loads a standalone sandbox script and a self-contained iframe.
 const bundle = { absWorkingDir: root, bundle: true, write: false, format: 'iife', target: 'es2017', loader: { '.html':'text', '.css':'text' } };
@@ -43,5 +45,5 @@ const [{ buildPalette }, { SITE_BRANDS, SITE_DEFAULTS }, { componentRecipe, comp
 ]);
 const palette = buildPalette({name:'Everyday Studio', brands:SITE_BRANDS.map(([name,hex])=>({name,hex})), semantics:SITE_DEFAULTS});
 const siteRecipe = componentRecipe(palette,palette.semantics.find(role=>role.name==='Surface'),'Light',{site:true,siteCSS});
-const siteHTML = componentDocument(siteRecipe).replace(/<style>[\s\S]*?<\/style>/, '<link rel="stylesheet" href="mobile-site-tokens.css"><link rel="stylesheet" href="mobile-site.css">');
+const siteHTML = componentDocument(siteRecipe).replace(/<style>[\s\S]*?<\/style>/, '<link rel="stylesheet" href="../assets/fonts/fonts.css"><link rel="stylesheet" href="mobile-site-tokens.css"><link rel="stylesheet" href="mobile-site.css">');
 await Promise.all([writeFile('samples/mobile-site.html',siteHTML),writeFile('samples/mobile-site-tokens.css',siteRecipe.siteBaseCSS + '\n' + siteRecipe.buttonCSS)]);

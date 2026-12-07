@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "fonts:update": "node scripts/download-fonts.mjs",
     "test": "npm run build && node --test",
     "check:ui": "npm run build && node scripts/check-ui.mjs"
   },

@@ -1,7 +1,142 @@
 ﻿# Design System Studio backlog
 
-Reconciled 2026-12-03 against the current source and README. Historical sprint
+Reconciled 2026-12-06 against the current source and README. Historical sprint
 examples in Documentation/ are design notes, not evidence of shipped features.
+
+## Project audit: 2026-12-06
+
+The core product scope is implemented, but the following correctness work and
+native acceptance checks remain before a release candidate. This audit changed
+the backlog; it did not apply product fixes or dependency upgrades.
+
+Verification completed:
+
+- `npm test`: 52/52 passed, including build, font checksums/licenses, and Figma simulations.
+- `npm run check:ui`: passed, including all 254 role colours, configuration,
+  responsive navigation, actual loading of all 17 fonts, and no external preview requests.
+- Targeted audit probes reproduced the export, failure-recovery, and rename defects below.
+- A calculated check of 80 enabled button state/theme colour pairs found 32 below
+  4.5:1. Disabled states were excluded. This is a focused contrast check, not a
+  complete accessibility assessment.
+- `npm audit --json`: one low-severity development dependency advisory, no
+  moderate/high/critical advisories. Installed esbuild: 0.27.7.
+- Figma processes are running. No connected document-control session was found;
+  native editor acceptance results remain unrecorded.
+
+### Confirmed defects and corrective work
+
+| ID | Priority | Finding | Complete when |
+| --- | --- | --- | --- |
+| A01 | P1 | Several default button foreground/background pairs have insufficient contrast. | Default enabled states pass the applicable contrast threshold in both themes, with pair-based regression coverage. |
+| A02 | P1 | Production CSS/Tailwind lessons ignore configured button geometry. | Preview, native object, production CSS, and compiled Tailwind agree on selected geometry and typography. |
+| A03 | P1 | A failed render removes canvas output but leaves variable writes behind. | Failed requests restore existing variable values and remove newly created variables/collections, or provide an explicit, recoverable partial-result contract. |
+| A04 | P2 | Renaming a built-in semantic role can remove its contextual binding. | Stable role identities survive display-name edits, or required built-in identities are protected with clear UI rules. |
+| A05 | P2 | Native rendering covers only part of the browser style model. | Documented native behaviour matches supported reading width, button weight, and responsive typography; tests compare actual styles and intended native equivalents. |
+| A06 | P3 | esbuild 0.27.7 is covered by a low-severity Windows development-server advisory. | Upgrade to a patched version and rerun build/tests/browser/security audit. |
+| A07 | P3 | Legacy preview code and older UI terminology remain. | Remove/archive unused preview code and reconcile current names/instructions throughout docs. |
+
+P1 means recommended release-blocking correctness work. P2 is follow-up product
+correctness/usability. P3 is maintenance. Figma desktop acceptance is an additional
+release gate; passing simulations does not complete it.
+
+### A01 — default button contrast
+
+Reproduction: resolve `SITE_BRANDS` + `SITE_DEFAULTS`, then evaluate background
+and foreground from `buttonStates()` for Default/Hover/Active/Focus/Selected in
+Light and Dark. Examples:
+
+| Pair | Background | Foreground | Calculated ratio |
+| --- | --- | --- | --- |
+| Light Outline / Default | `#FFFFFF` | `#FFFFFF` | 1.00:1 |
+| Light Text action / Default | `#FFFFFF` | `#FFFFFF` | 1.00:1 |
+| Dark Success / Default | `#4ADE80` | `#EEF4FC` | 1.58:1 |
+| Dark Primary / Active | `#003158` | `#14253A` | 1.17:1 |
+
+`js/theme-defaults.js` derives some foreground roles from a general family
+foreground rather than the corresponding component/state foreground. Existing
+tests verify the selected default values are rendered, but not whether those
+pairs are readable. Keep brand colours intact where possible and correct the
+foreground/state aliases. The full contrast-engine UI remains a separate future
+feature; fixing unsafe defaults should not wait for it.
+
+Reference: [W3C contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+specifies 4.5:1 for normal text, with a 3:1 large-text exception and inactive-control exceptions.
+
+### A02 — button lesson/export parity
+
+Reproduction: configure Primary / Medium with radius 16px, horizontal padding
+24px, and vertical padding 10px. The recipe/native model records those values,
+but the production `.ds-button--primary` lesson still emits 12px padding at the
+default spacing unit and a 0.375rem (6px) radius. The Tailwind example still uses
+`p-3 rounded-md`. See `js/component-recipes.js`, productionCSS/utilityOptions.
+
+Generate lesson geometry, sizing, font settings, and optional icon markup from
+the same configuration/model. Add comparisons against computed preview styles
+and compile the Tailwind examples; current checks inspect snippet strings only.
+
+### A03 — failure recovery after variable writes
+
+Reproduction: request component insertion with variables enabled and simulate
+text creation failure. The request reports an error and leaves zero canvas
+objects, but 461 variables and one collection remain in the simulated document.
+
+`js/figma/code.js` writes the palette before calling the renderer.
+`js/figma/variable-engine.js` updates existing values directly. Renderer cleanup
+removes nodes/pages, not variables. Existing bound content can therefore receive
+new colours even when a later render fails. Add a variable-write transaction or
+an equivalent recovery mechanism, including failures during variable writes.
+
+### A04 — semantic role identity
+
+Reproduction: rename Surface to Card surface while retaining its Surfaces group
+and sources. The palette is valid. The selected recipe targets `card` instead
+of `order`; `styles.order.background` has a fallback HEX with no semantic token,
+while the renamed token is assigned to the outer card.
+
+`SampleColors` and contextual recipe maps look up canonical roles by editable
+names. The UI permits editing those names. Separate immutable role identity from
+editable labels, or explicitly protect required built-in names. Cover rename,
+removal, and custom-role behaviour together.
+
+### A05 — native/browser style parity
+
+Code review: `js/configured-recipes.js` records paragraph `maxInlineSize` in ch,
+but `js/figma/recipe-renderer.js` does not consume it. Browser button assets use
+font weight 600 while ordinary native button text retains Regular. Native hero
+sizes are fixed snapshots while browser hero typography uses clamp/container
+rules. Some differences are appropriate for a fixed 390px export; define and
+test that policy instead of describing all styles as equivalent. SVG paint
+snapshots and non-interactive native form controls are already documented limitations.
+
+### A06/A07 — dependency and maintenance
+
+The [esbuild advisory](https://github.com/advisories/GHSA-g7r4-m6w7-qqqr) affects
+the Windows development server; the
+[0.28.1 release](https://github.com/evanw/esbuild/releases/tag/v0.28.1) patches it.
+The current build uses `build()`, not the development server, which limits this
+project's exposure. This is a development dependency finding, not evidence of
+a vulnerability in the shipped Figma UI.
+
+`js/ui/site-preview.js` has no current imports and retains the older Basic/Advanced
+preview implementation. Some checklist wording still says Brand color tokens.
+Keep the reference websites for token provenance; remove/archive unused runtime
+integration separately from those reference assets.
+
+### Product completion decisions
+
+- [ ] Decide on project save/load before broad classroom use. Colours, semantic
+  assignments, theme choice, configuration, and selection are session-only;
+  startup repopulates supplied defaults. Metadata snapshots exist on inserted
+  examples, but there is no UI to restore a complete Studio project from them.
+- [ ] If persistence is adopted, add versioned project serialization, restore,
+  reset, and migration tests. Avoid losing current work when importing invalid data.
+- [ ] Decide whether to adopt the proposed Global styles name. Foundations is
+  still the implemented label; the earlier naming suggestion was not an implemented change.
+- [ ] Complete native Figma acceptance below, verify the assigned registration ID,
+  and include all new font assets/licenses/catalogue/build scripts in the release.
+
+Recommended order: A01/A02 → A03 → A04 → native acceptance → persistence decision
+and A05 → A06/A07/release packaging. Add regressions for each reproduced defect.
 
 ## Priority 1: Figma desktop release verification
 
@@ -9,7 +144,7 @@ Status: pending. Figma desktop is running, but this Codex session has no connect
 tool to operate the native plugin and inspect its document output. Automated
 Figma simulations and Chromium UI checks do not complete these checks.
 
-Automated evidence on 2026-12-03: all 49 tests pass. Regression tests cover the supplied brand ramps,
+Automated evidence rechecked on 2026-12-06: all 52 tests pass. Regression tests cover the supplied brand ramps,
 the 24-colour limit, every role's contextual recipes in both themes, and native
 insertion validation, theme bindings, and rollback. Chromium checks cover adding
 colours, every role's dropdown and visual steps, contextual form/action/status/selection/link examples,
@@ -45,7 +180,7 @@ Use a disposable Figma Design file with enough pages for fifteen new categories.
 Build with `npm run build`, import the root manifest.json as a development plugin,
 and reopen the plugin after rebuilding.
 
-- [ ] Under Brand color tokens > Brand palette, confirm twelve editable colours:
+- [ ] Under Design System Studio > Foundations > Brand palette, confirm twelve editable colours:
   Neutrals, Brand 1 (blue), Brand 2 (dark grey), White, Accent teal, Accent turquoise,
   Accent orange, Accent blue, Accent green, Accent fuchsia, Accent light blue,
   and Accent yellow. Check each has steps 50, 100, 200, 300, 400, 500, 600, 700,
@@ -90,9 +225,20 @@ and reopen the plugin after rebuilding.
 - [ ] Verify the five configuration sections in Figma desktop. Change spacing,
   typography, button geometry/icon/state, and header visibility; insert each
   standalone example and inspect native dimensions, colours, and font rendering.
+- [ ] Verify DM Sans body text with DM Serif Display/Text headings in Figma.
+  Confirm Regular-only heading selection, serif rendering, and the missing-font
+  message when a chosen family is unavailable in the editor.
 
 ## Current product scope: implemented
 
+These features are available. Open correctness exceptions are recorded in A01–A05 above.
+
+- [x] Curated 17-family serif/sans-serif font catalogue, including DM Sans and
+  DM Serif Display/Text, offline preview font files, complete OFL notices, and
+  supported-weight selection. Native fonts are checked before document writes.
+- [x] Typography section before Brand palette: shared body/heading fonts, body
+  size, type scale, leading, tracking, heading weight, and reading measure across
+  component previews, ramp previews, CSS, and native heading/body styles.
 - [x] Five configuration sections: Foundations, Semantic colours, Components →
   Buttons, Assets, and Layouts → Header, with shared validated settings.
 - [x] Configurable component spacing/typography, button geometry/icon/state, and
@@ -136,5 +282,6 @@ current release scope is the palette, semantic editor, previews, and Figma outpu
 
 ## Release preparation
 
+- [ ] Resolve the release-blocking audit findings A01–A03 and record regressions.
 - [ ] Complete Priority 1 and fix any observed native Figma defects.
 - [ ] Before registration/publication, use the plugin ID assigned by Figma.

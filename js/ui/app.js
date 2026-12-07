@@ -10,6 +10,7 @@ import { brandRampSnippet } from "../ramp-preview.js";
 import { initializeConfiguration } from "./configuration.js";
 import { buttonStates } from "../button-states.js";
 import { STUDIO_ASSETS } from "../studio-assets.js";
+import { previewFontCSS } from "./font-preview.js";
 
 const brands = [], roles = [];
 const roleGroups = new Map();
@@ -317,7 +318,7 @@ function renderComponentPreview() {
     if (previewState.kind === "ramp") {
         byId("insert-component").textContent = "Insert ramp in Figma";
         const { brand } = previewState;
-        const snippet = brandRampSnippet(brand);
+        const snippet = brandRampSnippet(brand,configurationPanel?.value,previewFontCSS(configurationPanel.value));
         byId("component-title").textContent = brand.name;
         byId("component-context").textContent = "Colour ramp · 11 shades · 50–950";
         byId("component-property").textContent = "500 keeps your original colour. Insert this ramp on the current page.";
@@ -334,7 +335,7 @@ function renderComponentPreview() {
         : configurationKind==="header" ? "Header" : configurationKind==="asset" ? STUDIO_ASSETS[configurationPanel.assetKey].name : role.name;
     byId("component-context").textContent = (configurationKind ? {button:"Components → Buttons",header:"Layouts → Header",asset:"Assets"}[configurationKind] : previewState.exampleKind === "site" ? "Everyday mini site" : sampleContext(role.group)) + " · " + theme;
     byId("component-property").textContent = `${role.name} · ${recipe.property}: ${theme === "Dark" ? role.hexDark : role.hex} · ${theme}`;
-    byId("component-preview").srcdoc = componentDocument(recipe,++previewRevision);
+    byId("component-preview").srcdoc = componentDocument(recipe,++previewRevision,previewFontCSS(configurationPanel.value));
     byId("component-css").textContent = recipe.learningCSS;
     byId("component-tailwind").textContent = recipe.tailwindCSS;
     byId("component-html").textContent = recipe.html;
@@ -379,7 +380,7 @@ document.addEventListener("DOMContentLoaded", () => {
             setBusy(true);
             setStatus(`Inserting ${brand.name} ramp…`);
             parent.postMessage({ pluginMessage: { type: "insert-ramp", palette, brandKey: brand.key, theme,
-                createVariables: byId("create-variables").checked } }, "*");
+                configuration:configurationPanel.value,createVariables: byId("create-variables").checked } }, "*");
             return;
         }
         const { role, theme } = previewState;

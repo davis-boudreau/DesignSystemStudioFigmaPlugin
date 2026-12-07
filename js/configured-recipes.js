@@ -9,6 +9,13 @@ export function configureRecipe(tree, styles, config, kind, assetKey, colors, th
         if(style.size!==undefined)style.size*=f.fontSize/14;
     }
     walk(tree,part=>{
+        if(/^h[123]$/.test(part.tag) || part.id==="store") {
+            const level=part.id==="store"?3:Number(part.tag.slice(1));
+            const style=styles[part.id] ?? {};
+            styles[part.id]={...style,size:(style.size ?? ({1:28,2:22,3:16}[level])*f.fontSize/14)*(f.typeRatio/1.2)**(4-level),
+                fontFamily:f.headingFamily==="inherit"?f.fontFamily:f.headingFamily,weight:f.headingWeight,leading:f.headingLeading,tracking:f.headingTracking};
+        }
+        if(part.tag==="p")styles[part.id]={...styles[part.id],maxInlineSize:`${f.readingMeasure}ch`};
         if (part.attributes["data-asset-button"] || part.attributes["data-button-state"]) {
             const size=part.attributes["data-asset-size"] ?? b.size, factor={sm:.8,md:1,lg:1.22}[size];
             Object.assign(styles[part.id],{radius:b.radius,padding:b.paddingY*factor,paddingInline:b.paddingX*factor,

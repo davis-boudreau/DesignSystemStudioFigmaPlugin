@@ -7,7 +7,8 @@ export const CONTENT = WIDTH - PADDING * 2;
 export const CARD_WIDTH = CONTENT;
 export const FONT = { family: "Inter", style: "Regular" };
 export let TEXT_LINE_HEIGHT = 150;
-export function configureTypography(settings) { FONT.family=settings?.fontFamily ?? "Inter"; TEXT_LINE_HEIGHT=(settings?.lineHeight ?? 1.5)*100; }
+export let TEXT_TRACKING = 0;
+export function configureTypography(settings) { FONT.family=settings?.fontFamily ?? "Inter"; TEXT_LINE_HEIGHT=(settings?.lineHeight ?? 1.5)*100; TEXT_TRACKING=(settings?.bodyTracking ?? 0)*100; }
 
 export function paint(hex, variable) {
     const fill = { type: "SOLID", color: toFigmaColor(hex) };
@@ -55,6 +56,7 @@ export function text(parent, content, size = 14, width = CONTENT, fill = DEFAULT
     node.fontName = FONT;
     node.fontSize = size;
     node.lineHeight = { unit: "PERCENT", value: TEXT_LINE_HEIGHT };
+    node.letterSpacing = {unit:"PERCENT",value:TEXT_TRACKING};
     node.resize(width, 24);
     // Keep the requested width and let Figma grow the height when text wraps.
     node.textAutoResize = "HEIGHT";

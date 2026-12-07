@@ -21,6 +21,25 @@
                 <details id="foundations-section" class="config-section" open>
                 <summary>Foundations</summary>
                 <div class="config-content">
+                <section id="typography-section" aria-labelledby="typography-title">
+                    <h2 id="typography-title">Typography</h2>
+                    <p>Set the reading rhythm for every component preview.</p>
+                    <div class="settings-grid">
+                        <label class="field">Body font<select id="foundation-fontFamily"></select></label>
+                        <label class="field">Heading font<select id="foundation-headingFamily"></select></label>
+                        <label class="field">Body size (px)<input id="foundation-fontSize" type="number" min="12" max="20" step="1" value="14"></label>
+                        <label class="field">Type scale ratio<input id="foundation-typeRatio" type="number" min="1" max="1.6" step="0.001" value="1.2"></label>
+                        <label class="field">Body line height<input id="foundation-lineHeight" type="number" min="1.2" max="2" step="0.1" value="1.5"></label>
+                        <label class="field">Heading line height<input id="foundation-headingLeading" type="number" min="1" max="1.6" step="0.01" value="1.18"></label>
+                        <label class="field">Body letter spacing (em)<input id="foundation-bodyTracking" type="number" min="-0.02" max="0.1" step="0.005" value="0"></label>
+                        <label class="field">Heading letter spacing (em)<input id="foundation-headingTracking" type="number" min="-0.08" max="0.1" step="0.005" value="-0.02"></label>
+                        <label class="field">Heading weight<select id="foundation-headingWeight"><option value="400">Regular · 400</option><option value="700">Bold · 700</option></select></label>
+                        <label class="field">Reading width (characters)<input id="foundation-readingMeasure" type="number" min="45" max="90" step="1" value="65"></label>
+                    </div>
+                    <p id="font-weight-note" class="hint" aria-live="polite"></p>
+                    <details class="font-licenses"><summary>Font licenses</summary><pre id="font-license-text"></pre></details>
+                    <p class="hint">Changes update the current preview and carry through other components, CSS snippets, and inserted examples.</p>
+                </section>
                 <section aria-labelledby="brands-title">
                     <div class="section-heading">
                         <h2 id="brands-title">Brand palette</h2>
@@ -37,9 +56,6 @@
                 </section>
                 <div class="settings-grid">
                     <label class="field">Spacing unit (px)<input id="foundation-spacing" type="number" min="2" max="8" step="1" value="4"></label>
-                    <label class="field">Body size (px)<input id="foundation-fontSize" type="number" min="12" max="20" step="1" value="14"></label>
-                    <label class="field">Line height<input id="foundation-lineHeight" type="number" min="1.2" max="2" step="0.1" value="1.5"></label>
-                    <label class="field">Font family<select id="foundation-fontFamily"><option>Inter</option><option>Roboto</option></select></label>
                 </div>
                 <p class="hint">Spacing and typography apply to component previews and inserted examples.</p>
                 </div></details>

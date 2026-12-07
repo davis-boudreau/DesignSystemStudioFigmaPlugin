@@ -1,0 +1,707 @@
+{
+  "version": 1,
+  "upstreamCommit": "4662aa00aa3cbe69de11428b65ead922c2ab9683",
+  "subsets": [
+    "latin",
+    "latin-ext"
+  ],
+  "families": [
+    {
+      "family": "DM Sans",
+      "category": "sans-serif",
+      "id": "dmsans",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/dmsans",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/dmsans/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "dmsans/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6h9Q.woff2",
+          "sha256": "a5d38fe99f930275684999b462c7123faa063d9e44e73b4b241723d884aa0f49",
+          "bytes": 18228,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "dmsans/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2",
+          "sha256": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
+          "bytes": 36932,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Inter",
+      "category": "sans-serif",
+      "id": "inter",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/inter",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/inter/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "inter/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+          "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+          "bytes": 85068,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "inter/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+          "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+          "bytes": 48256,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Roboto",
+      "category": "sans-serif",
+      "id": "roboto",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/roboto",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/roboto/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "roboto/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "sha256": "cedb374b05a35034cf96db185db4eeb8f8ce49e1a56197673702ff11b5533d6e",
+          "bytes": 29392,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "roboto/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "sha256": "1404ca348bd75ef836f4dd8b6f2cc719458642d1237c368296b2fc652dca47dc",
+          "bytes": 43136,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Open Sans",
+      "category": "sans-serif",
+      "id": "opensans",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/opensans",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/opensans/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "opensans/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/opensans/v44/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTSGmu1aB.woff2",
+          "sha256": "d5bab8e28732fe3d10dcef4f77b9c248605bbb2a87d289a2539251ceafab536a",
+          "bytes": 35156,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "opensans/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/opensans/v44/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTS-muw.woff2",
+          "sha256": "d8e4fe0452aa2076429a9bb5d8757d00a994dd95986cf950e9a1a371b9a072a0",
+          "bytes": 48320,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Lato",
+      "category": "sans-serif",
+      "id": "lato",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/lato",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/lato/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400
+          ],
+          "file": "lato/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/lato/v25/S6uyw4BMUTPHjxAwXjeu.woff2",
+          "sha256": "8b9fc9737043f88c1a9a7195c27a239bd329cc33d928ffb67736c61ae7a1dbbd",
+          "bytes": 5612,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400
+          ],
+          "file": "lato/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/lato/v25/S6uyw4BMUTPHjx4wXg.woff2",
+          "sha256": "918b7dc3e2e2d015c16ce08b57bcb64d2253bafc1707658f361e72865498e537",
+          "bytes": 23580,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        },
+        {
+          "subset": "latin-ext",
+          "weights": [
+            700
+          ],
+          "file": "lato/latin-ext-700.woff2",
+          "url": "https://fonts.gstatic.com/s/lato/v25/S6u9w4BMUTPHh6UVSwaPGR_p.woff2",
+          "sha256": "3a5797f440bc67b59830cad81e59a71011e35cb45ed7f747b61a69b0a9b0d6ae",
+          "bytes": 5552,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            700
+          ],
+          "file": "lato/latin-700.woff2",
+          "url": "https://fonts.gstatic.com/s/lato/v25/S6u9w4BMUTPHh6UVSwiPGQ.woff2",
+          "sha256": "c447dd7677b419db7b21dbdfc6277c7816a913ffda76fd2e52702df538de0e49",
+          "bytes": 23040,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Montserrat",
+      "category": "sans-serif",
+      "id": "montserrat",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/montserrat",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/montserrat/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "montserrat/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2",
+          "sha256": "54d9a78b7ff60b689ad9f3017ffac8547b5d871afec733f6c1c3ae36577ee504",
+          "bytes": 70688,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "montserrat/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2",
+          "sha256": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
+          "bytes": 37956,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Poppins",
+      "category": "sans-serif",
+      "id": "poppins",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/poppins",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/poppins/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400
+          ],
+          "file": "poppins/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/poppins/v24/pxiEyp8kv8JHgFVrJJnecmNE.woff2",
+          "sha256": "0b1fcab42c18b69bcfe9ce4799fcbff5af1621c53ffcfdc4723c6f5ec4ee3ffb",
+          "bytes": 5644,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400
+          ],
+          "file": "poppins/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/poppins/v24/pxiEyp8kv8JHgFVrJJfecg.woff2",
+          "sha256": "7d93459d86585bfcdbb7e0376056226adb25821ee54b96236fe2123e9560929f",
+          "bytes": 7884,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        },
+        {
+          "subset": "latin-ext",
+          "weights": [
+            700
+          ],
+          "file": "poppins/latin-ext-700.woff2",
+          "url": "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1JlFc-K.woff2",
+          "sha256": "ccfd87f69ef00d811da3d06488cec4e79ec99d289cfbcbe4be42031cecae775a",
+          "bytes": 5432,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            700
+          ],
+          "file": "poppins/latin-700.woff2",
+          "url": "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlFQ.woff2",
+          "sha256": "9338e65fc077355c7a87ae0d64cc101e23b9bf8ad78ae65f0f319c857311b526",
+          "bytes": 7816,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Source Sans 3",
+      "category": "sans-serif",
+      "id": "sourcesans3",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/sourcesans3",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/sourcesans3/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "sourcesans3/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wEaZfrc.woff2",
+          "sha256": "a85a7459bdb3cdc1136751e151a506bae653fc29ada3ca86237477df6f1b59e6",
+          "bytes": 60088,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "sourcesans3/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3w8aZQ.woff2",
+          "sha256": "19143dca075972bc84e3fd9eab7416dd40cc565dccb2435a044bdfabe060c7d5",
+          "bytes": 28872,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Noto Sans",
+      "category": "sans-serif",
+      "id": "notosans",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notosans",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosans/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "notosans/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/notosans/v42/o-0bIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjc5aDdu2ui.woff2",
+          "sha256": "6d5a79315528df191b9d86f97b0c4272a8b588fcb166773fe6588ac795de0613",
+          "bytes": 167960,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "notosans/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/notosans/v42/o-0bIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjc5a7duw.woff2",
+          "sha256": "51ca196f49a33e79e7870ff88ebd2829a3f627a51e7d690986618f0e7ad2b52d",
+          "bytes": 35820,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "DM Serif Display",
+      "category": "serif",
+      "id": "dmserifdisplay",
+      "weights": [
+        400
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/dmserifdisplay",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/dmserifdisplay/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=DM+Serif+Display:wght@400&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400
+          ],
+          "file": "dmserifdisplay/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFnOHM81r4j6k0gjAW3mujVU2B2G_5x0ujy.woff2",
+          "sha256": "3af47815d6183efcee27a5717970acfe31153365e9b842e62d30c04e86c0613a",
+          "bytes": 10804,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400
+          ],
+          "file": "dmserifdisplay/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFnOHM81r4j6k0gjAW3mujVU2B2G_Bx0g.woff2",
+          "sha256": "fdf61e20fd2c0108e0ea28da4daca0035205b4b7fc031a3974b865b704de160a",
+          "bytes": 24744,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "DM Serif Text",
+      "category": "serif",
+      "id": "dmseriftext",
+      "weights": [
+        400
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/dmseriftext",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/dmseriftext/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=DM+Serif+Text:wght@400&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400
+          ],
+          "file": "dmseriftext/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/dmseriftext/v13/rnCu-xZa_krGokauCeNq1wWyWfqFXUIJ.woff2",
+          "sha256": "b037b349135d76c69b6f2ab1604a54e67f2bee1c3b32f8370e83906b0c8473e3",
+          "bytes": 11000,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400
+          ],
+          "file": "dmseriftext/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/dmseriftext/v13/rnCu-xZa_krGokauCeNq1wWyWfSFXQ.woff2",
+          "sha256": "48e7fea6f9e3a88cd98ccffbebca2d5bf32cf6e668e52096d984239a343f76aa",
+          "bytes": 24512,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Merriweather",
+      "category": "serif",
+      "id": "merriweather",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/merriweather",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/merriweather/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "merriweather/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4e0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiSeqkJ-mFqA.woff2",
+          "sha256": "8ca0880997847953a13964d6769b6712c57aa2dc2f881f4e6e805719791daed8",
+          "bytes": 74960,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "merriweather/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4e0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiSeqqJ-k.woff2",
+          "sha256": "4fbe8dd9c23b1fd62a988bb8a69b8e692d810f773d9ef6ebca2ba2760c7b11ee",
+          "bytes": 97548,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Lora",
+      "category": "serif",
+      "id": "lora",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/lora",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/lora/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Lora:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "lora/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwT7I-NP.woff2",
+          "sha256": "2a2d9c22c9863086a23f5013fede1428585321812b25f2662542c39d02967c5e",
+          "bytes": 20088,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "lora/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwr7Iw.woff2",
+          "sha256": "ddb8c66035104e233fc024669183aad3738b6daa16deee2ebb1241bd0f98ace1",
+          "bytes": 37788,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Source Serif 4",
+      "category": "serif",
+      "id": "sourceserif4",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/sourceserif4",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/sourceserif4/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "sourceserif4/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFF2_tTDB4M7-auWDN0ahZJW3IX2ih5nk3AucvUHf6kA3r4cXk.woff2",
+          "sha256": "d10ccbbd0dc4ebae2938958dc1f622a53460fe297e9c958564742dd684309c3f",
+          "bytes": 42212,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "sourceserif4/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFF2_tTDB4M7-auWDN0ahZJW3IX2ih5nk3AucvUHf6kDXr4.woff2",
+          "sha256": "382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a",
+          "bytes": 50936,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Libre Baskerville",
+      "category": "serif",
+      "id": "librebaskerville",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/librebaskerville",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/librebaskerville/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "librebaskerville/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/librebaskerville/v24/kmKnZrc3Hgbbcjq75U4uslyuy4kn0qNXaxMICA.woff2",
+          "sha256": "8f7537ce3a6c1c0d0e93a9530432df13953312d378713a059e9a6cf0d0cde8b9",
+          "bytes": 35468,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "librebaskerville/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/librebaskerville/v24/kmKnZrc3Hgbbcjq75U4uslyuy4kn0qNZaxM.woff2",
+          "sha256": "22219fb90e3b9bd28debd1825fe8d9a0154a0e31f8b3fa601ac1a0a5aa5e6d1b",
+          "bytes": 33872,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Noto Serif",
+      "category": "serif",
+      "id": "notoserif",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notoserif",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notoserif/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "notoserif/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6daw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTYf0D33Esw.woff2",
+          "sha256": "2654f8d1261a420fc81628122bee9d494b493227e3d7d9baa4238360b92b11d3",
+          "bytes": 186552,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "notoserif/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6daw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTYf6D30.woff2",
+          "sha256": "46281456234014ceb2a79bff447245de0f76b8d803be0738972ed374c3206c5b",
+          "bytes": 36756,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "family": "Playfair Display",
+      "category": "serif",
+      "id": "playfairdisplay",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/playfairdisplay",
+      "licenseURL": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/playfairdisplay/OFL.txt",
+      "cssURL": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap",
+      "faces": [
+        {
+          "subset": "latin-ext",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "playfairdisplay/latin-ext-400.woff2",
+          "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTLYgFE_.woff2",
+          "sha256": "42898ad49a6b23f32b109243e1df596edf831015ed685f429e4dafbb181d599d",
+          "bytes": 21140,
+          "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "subset": "latin",
+          "weights": [
+            400,
+            700
+          ],
+          "file": "playfairdisplay/latin-400.woff2",
+          "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgA.woff2",
+          "sha256": "e0c764a8e9e1cce92163c55bac4b2ad6cd4cf8c696ce2289ab5c41565e65b7e2",
+          "bytes": 38404,
+          "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    }
+  ]
+}

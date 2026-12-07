@@ -4,7 +4,7 @@ The configuration has five sections:
 
 | Section | Controls |
 | --- | --- |
-| Foundations | Brand/neutral ramps, spacing unit, body size, line height, Inter/Roboto typography |
+| Foundations | Typography before Brand palette, brand/neutral ramps, and spacing unit |
 | Semantic colours | All 254 colour roles, theme assignments, and advanced-role generation options |
 | Components → Buttons | Eight variants, three sizes, radius, horizontal/vertical padding, icon, and six preview states |
 | Assets | Individual local illustrations and icons, with standalone preview and vector insertion |
@@ -21,6 +21,17 @@ Foundation spacing/typography settings apply to component previews and individua
 inserted examples. Palette/category-sheet generation retains its token-board
 formatting. Settings remain available during the open plugin session and are
 recorded in each inserted example's recipe metadata.
+
+**Typography** controls body and heading fonts, body size, type scale ratio, body
+and heading line heights, letter spacing, heading weight, and reading width.
+Changes update the current example and carry through role cards, buttons, the
+mini site, headers, asset captions, and brand/neutral ramp previews. Heading fonts
+can inherit the body font or use a serif/sans-serif family independently. The
+catalogue includes DM Sans, DM Serif Display/Text, and fourteen other open-source
+families, with bundled offline preview files. Native examples load
+the chosen heading weight/font before creating text.
+See [Fonts and licenses](Documentation/FONTS.md) for the complete catalogue,
+available weights, source files, and Figma font availability requirements.
 
 Create brand ramps, themed semantic variables, and interactive UI samples in Figma.
 The right column previews the selected semantic role in a real component: a receipt

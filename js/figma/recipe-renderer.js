@@ -80,6 +80,9 @@ export async function insertComponent(palette, role, theme, binding, options = {
             if (content) {
                 const label = text(container, content, style.size ?? inheritedSize, horizontal ? inner - 24 - (style.gap ?? 8) : inner,
                     themedPaint(style.color, variables), `${part.attributes["data-preview-role"] ?? part.id} / Text`);
+                if(style.fontFamily)label.fontName={family:style.fontFamily,style:style.weight===700?"Bold":"Regular"};
+                if(style.leading!==undefined)label.lineHeight={unit:"PERCENT",value:style.leading*100};
+                if(style.tracking!==undefined)label.letterSpacing={unit:"PERCENT",value:style.tracking*100};
                 if (choice) { label.layoutGrow = 1; label.resize(inner - 24 - (style.gap ?? 8), label.height); }
                 if (part.tag === "a") label.textDecoration = "UNDERLINE";
                 if ((recipe.family === "action" && part.id.startsWith("label-")) || part.attributes["data-asset-button"]) label.textAlignHorizontal = "CENTER";

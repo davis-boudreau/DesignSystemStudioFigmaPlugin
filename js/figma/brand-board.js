@@ -57,7 +57,7 @@ function renderRamp(parent, brand, variables) {
     }
 }
 
-export async function insertBrandRamp(brand, binding) {
+export async function insertBrandRamp(brand, binding,configuration) {
     const page = figma.currentPage;
     await page.loadAsync();
     const center = figma.viewport.center;
@@ -68,7 +68,7 @@ export async function insertBrandRamp(brand, binding) {
         board.fills = [paint("#FFFFFF")];
         applyMode(board, binding);
         renderRamp(board, brand, binding?.variables ?? NO_VARIABLES);
-        const snippet = brandRampSnippet(brand);
+        const snippet = brandRampSnippet(brand,configuration);
         board.setPluginData("color-ramp", JSON.stringify({ version: 1, brandKey: brand.key, hex: brand.hex }));
         board.setPluginData("component-css", snippet.css);
         board.setPluginData("component-html", snippet.html);

@@ -285,9 +285,9 @@ export function componentRecipe(palette, role, theme, options = {}) {
     const cssLines = Object.entries(styles).filter(([id]) => find(id)).map(([id, style]) => {
         const rules = Object.entries(style).map(([key, value]) => {
             const keyMap = { background: "background-color", border: "border-color", outline: "outline-color", size: "font-size", radius: "border-radius",
-                borderWidth: "border-width", borderStyle: "border-style", outlineWidth: "outline-width", outlineStyle: "outline-style", outlineOffset: "outline-offset", minHeight:"min-height",paddingInline:"padding-inline",inlineSize:"inline-size",aspectRatio:"aspect-ratio" };
+                borderWidth: "border-width", borderStyle: "border-style", outlineWidth: "outline-width", outlineStyle: "outline-style", outlineOffset: "outline-offset", minHeight:"min-height",paddingInline:"padding-inline",inlineSize:"inline-size",aspectRatio:"aspect-ratio",maxInlineSize:"max-inline-size",fontFamily:"font-family",weight:"font-weight",leading:"line-height",tracking:"letter-spacing" };
             const cssKey = keyMap[key] ?? key;
-            let cssValue = typeof value === "number" && key !== "opacity"
+            let cssValue = key==="fontFamily" ? "var(--font-heading)" : key==="tracking" ? `${value}em` : typeof value === "number" && !["opacity","weight","leading"].includes(key)
                 ? ["padding", "paddingInline", "gap"].includes(key) ? value === 0 ? "0" : `calc(var(--spacing) * ${value / config.foundations.spacing})`
                     : ["size", "radius"].includes(key) ? `${value / 16}rem` : `${value}px` : value;
             if (typeof value === "object") {
@@ -353,9 +353,9 @@ export function componentRecipe(palette, role, theme, options = {}) {
     return { family, tree, styles, target, property, config, css, websiteCSS, siteBaseCSS, buttonCSS:family === "site" ? websiteTokens.rewrite(assetButtonCSS(palette))+"\n"+configurationCSS(config,true) : "", learningCSS:learningCSS+"\n"+configurationCSS(config,true), tailwindCSS, html: recipeHTML(tree), role, theme, indeterminate: spec.indeterminate === true };
 }
 
-export function componentDocument(recipe, previewRevision = null) {
+export function componentDocument(recipe, previewRevision = null, fontCSS = "") {
     const roleLiteral = JSON.stringify(recipe.role.name).replace(/</g, "\\u003c");
-    return `<!doctype html><html lang="en" data-theme="${recipe.theme.toLowerCase()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(recipe.role.name)}</title><style>${recipe.css}</style></head><body>${recipe.html}<script>
+    return `<!doctype html><html lang="en" data-theme="${recipe.theme.toLowerCase()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(recipe.role.name)}</title><style>${fontCSS}\n${recipe.css}</style></head><body>${recipe.html}<script>
 document.addEventListener('submit',event=>event.preventDefault());
 document.querySelectorAll('a').forEach(link=>link.addEventListener('click',event=>event.preventDefault()));
 const check=document.querySelector('.part-check'); if(check)check.indeterminate=${recipe.indeterminate};

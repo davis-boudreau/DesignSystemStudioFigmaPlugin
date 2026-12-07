@@ -7,7 +7,14 @@ export async function loadCanvasFont(settings) {
     // Figma requires the font to be loaded before editing a text node.
     // Load it before writing variables so a missing font leaves the file untouched.
     configureTypography(settings);
-    await figma.loadFontAsync(FONT);
+    const required=[{...FONT}];
+    if(settings)required.push({family:settings.headingFamily==="inherit"?settings.fontFamily:settings.headingFamily,style:settings.headingWeight===700?"Bold":"Regular"});
+    const unique=[...new Map(required.map(font=>[font.family+'/'+font.style,font])).values()];
+    const available=await figma.listAvailableFontsAsync();
+    for(const font of unique)if(!available.some(item=>item.fontName.family===font.family && item.fontName.style===font.style)) {
+        throw new Error(`${font.family} ${font.style} is not available in this Figma file. Enable or install this family in Figma, or choose another font.`);
+    }
+    await Promise.all(unique.map(font=>figma.loadFontAsync(font)));
 }
 
 export async function createSheets(palette, bindings, progress) {

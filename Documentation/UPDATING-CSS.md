@@ -140,6 +140,27 @@ store a JSON manifest `{version, chunks, prefix}`. Reconstruct them by joining
 `prefix + 0` through `prefix + (chunks - 1)` in order. Small fields remain strings.
 [Figma plugin-data limit](https://developers.figma.com/docs/plugins/api/properties/nodes-setplugindata/).
 
+### Updating typography
+
+Typography is first inside Foundations, before Brand palette. Controls retain
+`foundation-<key>` IDs and share the validated `foundations` configuration.
+`typographyCSS()` in `js/studio-config.js` writes `--font-body`, `--font-heading`,
+`--font-size-base`, `--type-ratio`, leading, tracking, weight, and reading-measure
+tokens. Every component document and `js/ramp-preview.js` reuse those rules.
+
+`js/configured-recipes.js` applies size/hierarchy and heading metadata to the
+shared layout model; `js/figma/recipe-renderer.js` uses those styles for native
+text. `loadCanvasFont()` loads body Regular and the configured heading font/weight
+before document writes. Keep typography rules after sample-specific rules so
+fixed sample styles do not override user choices. The mini-site hero and
+subheadings consume type-scale variables for responsive sizes.
+
+Fonts are defined in `js/font-catalog.js`, including serif/sans-serif fallback
+stacks and real available weights. See [Fonts and licenses](FONTS.md) for the
+offline font pack, license notices, update process, and native availability checks.
+Regular builds use local files; `npm run fonts:update` is the explicit network
+refresh command. Do not edit generated `js/ui/font-data.js` directly.
+
 ### When changing supplied default theme colours
 
 After editing the colour variables in `samples/tokens.css`, run this command from

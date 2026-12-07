@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { SITE_BRANDS, SITE_BRAND_REFERENCES, SITE_DEFAULTS, defaultColor } from '../js/theme-defaults.js';
 import { buttonStates } from '../js/button-states.js';
+import { FONT_CATALOG } from '../js/font-catalog.js';
 
 const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].filter(Boolean);
 let executable;
@@ -25,10 +26,11 @@ try {
     socket = new WebSocket(targets.find(target => target.type === 'page').webSocketDebuggerUrl);
     await new Promise((done, reject) => { socket.addEventListener('open', done, { once: true }); socket.addEventListener('error', reject, { once: true }); });
     let nextId = 0;
-    const pending = new Map(), exceptions = [];
+    const pending = new Map(), exceptions = [],externalRequests=[];
     socket.addEventListener('message', event => {
         const message = JSON.parse(event.data);
         if (message.method === 'Runtime.exceptionThrown') exceptions.push(message.params.exceptionDetails);
+        if(message.method==='Network.requestWillBeSent' && /^https?:/.test(message.params.request.url))externalRequests.push(message.params.request.url);
         if (pending.has(message.id)) {
             const { done, reject } = pending.get(message.id); pending.delete(message.id);
             if (message.error) reject(new Error(JSON.stringify(message.error))); else done(message.result);
@@ -40,7 +42,7 @@ try {
         if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
         return result.result.value;
     };
-    await send('Page.enable'); await send('Runtime.enable');
+    await send('Page.enable'); await send('Runtime.enable');await send('Network.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 1160, height: 820, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: pathToFileURL(resolve('dist/ui.html')).href });
     let ready = false;
@@ -88,9 +90,10 @@ try {
                         const { sessionId } = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
                         frameSessions.set(target.targetId, sessionId);
                         await send('Runtime.enable', {}, sessionId);
+                        await send('Network.enable',{},sessionId);
                     }
                     const result = await send('Runtime.evaluate', {
-                        expression: `document.title === ${JSON.stringify(title)} && (${expression})`, returnByValue: true, userGesture:true }, frameSessions.get(target.targetId));
+                        expression: `document.title === ${JSON.stringify(title)} && (${expression})`, returnByValue: true, userGesture:true,awaitPromise:true }, frameSessions.get(target.targetId));
                     if (result.result?.value) return result.result.value;
                 }
             } catch {}
@@ -453,9 +456,54 @@ try {
     assert.equal(await evaluate("document.querySelector('#insert-component').disabled && document.querySelector('#status').dataset.error==='true'"),true);
     await configure('button-radius',16);
     assert.equal(await evaluate("document.querySelector('#insert-component').disabled"),false);
+    assert.equal(await evaluate("Boolean(document.querySelector('#typography-section').compareDocumentPosition(document.querySelector('#brands-title')) & Node.DOCUMENT_POSITION_FOLLOWING)"),true,'Typography precedes Brand palette');
+    for(const [id,value]of [['foundation-headingFamily','Inter'],['foundation-typeRatio',1.25],['foundation-headingLeading',1.1],['foundation-bodyTracking',.01],['foundation-headingTracking',-.03],['foundation-headingWeight',700],['foundation-readingMeasure',55],['foundation-lineHeight',1.6]])await configure(id,value);
+    const assertTypography=async title=>{
+        const typography=await preview(title,`({body:getComputedStyle(document.body).fontFamily,size:getComputedStyle(document.body).fontSize,
+            leading:getComputedStyle(document.body).lineHeight,tracking:getComputedStyle(document.body).letterSpacing,
+            heading:getComputedStyle(document.querySelector('h2')).fontFamily,weight:getComputedStyle(document.querySelector('h2')).fontWeight,
+            measure:getComputedStyle(document.documentElement).getPropertyValue('--reading-measure').trim()})`);
+        assert.match(typography.body,/Roboto/);assert.equal(typography.size,'16px');assert.equal(typography.leading,'25.6px');
+        assert.equal(typography.tracking,'0.16px');assert.match(typography.heading,/Inter/);assert.equal(typography.weight,'700');assert.equal(typography.measure,'55ch');
+    };
+    await assertTypography('Success focus');
+    for(const name of ['Text','Surface','Control background','Primary action','Link']) {await selectRole(name);await assertTypography(name)}
+    await evaluate("document.querySelector('#preview-header').click()");
+    assert.match(await preview('Header background',"getComputedStyle(document.querySelector('.part-store')).fontFamily"),/Inter/);
+    assert.match(await preview('Header background',"getComputedStyle(document.querySelector('.part-secure')).fontFamily"),/Roboto/);
+    await evaluate("document.querySelector('#preview-asset').click()");
+    assert.match(await preview('Surface',"getComputedStyle(document.querySelector('.part-asset-caption')).fontFamily"),/Roboto/);
+    await evaluate("document.querySelector('#foundations-section').open=true;document.querySelector('#brand-group').open=true");
+    await clickBrand('Stone');await assertTypography('Stone');
+    await selectRole('Text');
+    await evaluate("document.querySelector('#brand-group').open=false;document.querySelector('#typography-section').scrollIntoView({block:'start'})");
+    await writeFile('.checks/configuration-typography.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('#foundation-fontFamily optgroup')].map(group=>({name:group.label,count:group.querySelectorAll('option').length}))"),
+        [{name:'Sans-serif',count:9},{name:'Serif',count:8}]);
+    await configure('foundation-headingFamily','inherit');
+    for(const font of FONT_CATALOG) {
+        await configure('foundation-fontFamily',font.family);
+        if(font.weights.includes(700))await configure('foundation-headingWeight',700);
+        const actual=await preview('Text',`(async()=>{
+            const family=${JSON.stringify(font.family)};
+            if(!getComputedStyle(document.body).fontFamily.includes(family))return false;
+            await document.fonts.load('400 16px "'+family+'"');await document.fonts.ready;
+            return {loaded:[...document.fonts].some(face=>face.family.includes(family) && face.status==='loaded'),data:document.querySelector('style').textContent.includes('data:font/woff2;base64,')};
+        })()`);
+        assert.equal(actual.loaded,true,font.family+' is actually loaded');assert.equal(actual.data,true);
+        assert.deepEqual(await evaluate("[...document.querySelector('#foundation-headingWeight').options].map(option=>Number(option.value))"),font.weights);
+    }
+    await configure('foundation-fontFamily','DM Sans');await configure('foundation-headingFamily','DM Serif Display');
+    assert.equal(await evaluate("document.querySelector('#foundation-headingWeight').value"),'400');
+    assert.match(await evaluate("document.querySelector('#font-weight-note').textContent"),/Regular \(400\) only/);
+    assert.match(await evaluate("document.querySelector('#font-license-text').textContent"),/SIL OPEN FONT LICENSE Version 1.1/);
+    assert.match(await preview('Text',"getComputedStyle(document.querySelector('h2')).fontFamily"),/DM Serif Display.*Georgia/);
+    await preview('Text',"document.fonts.ready.then(()=>true)");
+    await writeFile('.checks/configuration-dm-fonts.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
     await send('Emulation.setDeviceMetricsOverride',{width:320,height:820,deviceScaleFactor:1,mobile:false});
     assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
     assert.deepEqual(exceptions, [], 'No browser script exceptions');
+    assert.deepEqual(externalRequests,[],'previews load fonts without external network requests');
     console.log('Browser check passed: all 254 mini-site role colours in both themes, navigation/checkout, 390px layouts, role dropdowns, contextual cards, System theme, CSS, and insertion requests.');
 } finally {
     if (socket?.readyState === 1) socket.close();

@@ -829,6 +829,10 @@ a { text-decoration: underline; }
 }
 .part-heading {
   font-size: 2.125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-summary {
   background-color: var(--surface-muted);
@@ -843,6 +847,7 @@ a { text-decoration: underline; }
 .part-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-action {
   background-color: var(--button-primary-bg);
@@ -975,6 +980,7 @@ a { text-decoration: underline; }
 }
 .part-art-caption {
   font-size: 0.6875rem;
+  max-inline-size: 65ch;
 }
 .part-bag-checkout {
   background-color: var(--button-primary-bg);
@@ -1030,6 +1036,10 @@ a { text-decoration: underline; }
 .part-store {
   font-size: 0.8125rem;
   color: var(--heading);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-secure {
   font-size: 0.6875rem;
@@ -1099,6 +1109,7 @@ a { text-decoration: underline; }
 .part-checkout-confirmation {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-screen-shop {
   gap: var(--space-4);
@@ -1131,26 +1142,35 @@ a { text-decoration: underline; }
 .part-site-1-heading {
   font-size: 1.375rem;
   color: var(--heading);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-1-body {
   color: var(--text);
   font-size: 0.875rem;
+  max-inline-size: 65ch;
 }
 .part-site-1-muted {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-1-subtle {
   color: var(--text-subtle);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-1-inverse-copy {
   color: var(--text-inverse);
   font-size: 0.875rem;
+  max-inline-size: 65ch;
 }
 .part-site-1-disabled-copy {
   color: var(--text-disabled);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-1-instructions {
   color: var(--placeholder);
@@ -1168,6 +1188,7 @@ a { text-decoration: underline; }
   background-color: var(--selection-background);
   padding: calc(var(--space-unit) * 2.5);
   border-radius: 0.25rem;
+  max-inline-size: 65ch;
 }
 .part-site-1-inverse-area {
   background-color: var(--surface-inverse);
@@ -1195,6 +1216,10 @@ a { text-decoration: underline; }
 }
 .part-site-3-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-3-address-default {
   background-color: var(--surface);
@@ -1333,6 +1358,10 @@ a { text-decoration: underline; }
 }
 .part-site-5-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-5-summary {
   background-color: var(--surface-muted);
@@ -1343,6 +1372,7 @@ a { text-decoration: underline; }
 .part-site-5-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-5-action {
   background-color: var(--button-primary-bg);
@@ -1367,6 +1397,10 @@ a { text-decoration: underline; }
 }
 .part-site-5-state-label-default {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-5-background-default {
   background-color: var(--surface-muted);
@@ -1421,6 +1455,10 @@ a { text-decoration: underline; }
 }
 .part-site-5-state-label-hover {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-5-background-hover {
   background-color: var(--surface-muted);
@@ -1475,6 +1513,10 @@ a { text-decoration: underline; }
 }
 .part-site-5-state-label-active {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-5-background-active {
   background-color: var(--surface-muted);
@@ -1533,6 +1575,10 @@ a { text-decoration: underline; }
 }
 .part-site-5-state-label-focus {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-5-background-focus {
   background-color: var(--surface-muted);
@@ -1587,6 +1633,10 @@ a { text-decoration: underline; }
 }
 .part-site-5-state-label-selected {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-5-background-selected {
   background-color: var(--surface-muted);
@@ -1641,6 +1691,10 @@ a { text-decoration: underline; }
 }
 .part-site-5-state-label-disabled {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-5-background-disabled {
   background-color: var(--surface-muted);
@@ -1687,6 +1741,10 @@ a { text-decoration: underline; }
 }
 .part-site-7-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-7-summary {
   background-color: var(--surface-muted);
@@ -1697,6 +1755,7 @@ a { text-decoration: underline; }
 .part-site-7-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-7-action {
   background-color: var(--button-secondary-bg);
@@ -1721,6 +1780,10 @@ a { text-decoration: underline; }
 }
 .part-site-7-state-label-default {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-7-background-default {
   background-color: var(--surface-muted);
@@ -1775,6 +1838,10 @@ a { text-decoration: underline; }
 }
 .part-site-7-state-label-hover {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-7-background-hover {
   background-color: var(--surface-muted);
@@ -1829,6 +1896,10 @@ a { text-decoration: underline; }
 }
 .part-site-7-state-label-active {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-7-background-active {
   background-color: var(--surface-muted);
@@ -1887,6 +1958,10 @@ a { text-decoration: underline; }
 }
 .part-site-7-state-label-focus {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-7-background-focus {
   background-color: var(--surface-muted);
@@ -1941,6 +2016,10 @@ a { text-decoration: underline; }
 }
 .part-site-7-state-label-selected {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-7-background-selected {
   background-color: var(--surface-muted);
@@ -1995,6 +2074,10 @@ a { text-decoration: underline; }
 }
 .part-site-7-state-label-disabled {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-7-background-disabled {
   background-color: var(--surface-muted);
@@ -2041,6 +2124,10 @@ a { text-decoration: underline; }
 }
 .part-site-9-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-9-summary {
   background-color: var(--surface-muted);
@@ -2051,6 +2138,7 @@ a { text-decoration: underline; }
 .part-site-9-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-9-action {
   background-color: var(--button-accent-bg);
@@ -2075,6 +2163,10 @@ a { text-decoration: underline; }
 }
 .part-site-9-state-label-default {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-9-background-default {
   background-color: var(--surface-muted);
@@ -2129,6 +2221,10 @@ a { text-decoration: underline; }
 }
 .part-site-9-state-label-hover {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-9-background-hover {
   background-color: var(--surface-muted);
@@ -2183,6 +2279,10 @@ a { text-decoration: underline; }
 }
 .part-site-9-state-label-active {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-9-background-active {
   background-color: var(--surface-muted);
@@ -2241,6 +2341,10 @@ a { text-decoration: underline; }
 }
 .part-site-9-state-label-focus {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-9-background-focus {
   background-color: var(--surface-muted);
@@ -2295,6 +2399,10 @@ a { text-decoration: underline; }
 }
 .part-site-9-state-label-selected {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-9-background-selected {
   background-color: var(--surface-muted);
@@ -2349,6 +2457,10 @@ a { text-decoration: underline; }
 }
 .part-site-9-state-label-disabled {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-9-background-disabled {
   background-color: var(--surface-muted);
@@ -2395,6 +2507,10 @@ a { text-decoration: underline; }
 }
 .part-site-11-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-11-summary {
   background-color: var(--surface-muted);
@@ -2405,6 +2521,7 @@ a { text-decoration: underline; }
 .part-site-11-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-11-action {
   background-color: var(--button-destructive-bg);
@@ -2429,6 +2546,10 @@ a { text-decoration: underline; }
 }
 .part-site-11-state-label-default {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-11-background-default {
   background-color: var(--surface-muted);
@@ -2483,6 +2604,10 @@ a { text-decoration: underline; }
 }
 .part-site-11-state-label-hover {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-11-background-hover {
   background-color: var(--surface-muted);
@@ -2537,6 +2662,10 @@ a { text-decoration: underline; }
 }
 .part-site-11-state-label-active {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-11-background-active {
   background-color: var(--surface-muted);
@@ -2595,6 +2724,10 @@ a { text-decoration: underline; }
 }
 .part-site-11-state-label-focus {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-11-background-focus {
   background-color: var(--surface-muted);
@@ -2649,6 +2782,10 @@ a { text-decoration: underline; }
 }
 .part-site-11-state-label-selected {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-11-background-selected {
   background-color: var(--surface-muted);
@@ -2703,6 +2840,10 @@ a { text-decoration: underline; }
 }
 .part-site-11-state-label-disabled {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-11-background-disabled {
   background-color: var(--surface-muted);
@@ -2749,6 +2890,10 @@ a { text-decoration: underline; }
 }
 .part-site-13-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-13-summary {
   background-color: var(--surface-muted);
@@ -2759,6 +2904,7 @@ a { text-decoration: underline; }
 .part-site-13-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-13-action {
   background-color: var(--button-success-bg);
@@ -2783,6 +2929,10 @@ a { text-decoration: underline; }
 }
 .part-site-13-state-label-default {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-13-background-default {
   background-color: var(--surface-muted);
@@ -2837,6 +2987,10 @@ a { text-decoration: underline; }
 }
 .part-site-13-state-label-hover {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-13-background-hover {
   background-color: var(--surface-muted);
@@ -2891,6 +3045,10 @@ a { text-decoration: underline; }
 }
 .part-site-13-state-label-active {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-13-background-active {
   background-color: var(--surface-muted);
@@ -2949,6 +3107,10 @@ a { text-decoration: underline; }
 }
 .part-site-13-state-label-focus {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-13-background-focus {
   background-color: var(--surface-muted);
@@ -3003,6 +3165,10 @@ a { text-decoration: underline; }
 }
 .part-site-13-state-label-selected {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-13-background-selected {
   background-color: var(--surface-muted);
@@ -3057,6 +3223,10 @@ a { text-decoration: underline; }
 }
 .part-site-13-state-label-disabled {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-13-background-disabled {
   background-color: var(--surface-muted);
@@ -3103,6 +3273,10 @@ a { text-decoration: underline; }
 }
 .part-site-15-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-15-summary {
   background-color: var(--surface-muted);
@@ -3113,6 +3287,7 @@ a { text-decoration: underline; }
 .part-site-15-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-15-action {
   background-color: var(--button-warning-bg);
@@ -3137,6 +3312,10 @@ a { text-decoration: underline; }
 }
 .part-site-15-state-label-default {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-15-background-default {
   background-color: var(--surface-muted);
@@ -3191,6 +3370,10 @@ a { text-decoration: underline; }
 }
 .part-site-15-state-label-hover {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-15-background-hover {
   background-color: var(--surface-muted);
@@ -3245,6 +3428,10 @@ a { text-decoration: underline; }
 }
 .part-site-15-state-label-active {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-15-background-active {
   background-color: var(--surface-muted);
@@ -3303,6 +3490,10 @@ a { text-decoration: underline; }
 }
 .part-site-15-state-label-focus {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-15-background-focus {
   background-color: var(--surface-muted);
@@ -3357,6 +3548,10 @@ a { text-decoration: underline; }
 }
 .part-site-15-state-label-selected {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-15-background-selected {
   background-color: var(--surface-muted);
@@ -3411,6 +3606,10 @@ a { text-decoration: underline; }
 }
 .part-site-15-state-label-disabled {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-15-background-disabled {
   background-color: var(--surface-muted);
@@ -3457,6 +3656,10 @@ a { text-decoration: underline; }
 }
 .part-site-17-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-17-summary {
   background-color: var(--surface-muted);
@@ -3467,6 +3670,7 @@ a { text-decoration: underline; }
 .part-site-17-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-17-action {
   background-color: var(--button-outline-bg);
@@ -3491,6 +3695,10 @@ a { text-decoration: underline; }
 }
 .part-site-17-state-label-default {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-17-background-default {
   background-color: var(--surface-muted);
@@ -3545,6 +3753,10 @@ a { text-decoration: underline; }
 }
 .part-site-17-state-label-hover {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-17-background-hover {
   background-color: var(--surface-muted);
@@ -3599,6 +3811,10 @@ a { text-decoration: underline; }
 }
 .part-site-17-state-label-active {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-17-background-active {
   background-color: var(--surface-muted);
@@ -3657,6 +3873,10 @@ a { text-decoration: underline; }
 }
 .part-site-17-state-label-focus {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-17-background-focus {
   background-color: var(--surface-muted);
@@ -3711,6 +3931,10 @@ a { text-decoration: underline; }
 }
 .part-site-17-state-label-selected {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-17-background-selected {
   background-color: var(--surface-muted);
@@ -3765,6 +3989,10 @@ a { text-decoration: underline; }
 }
 .part-site-17-state-label-disabled {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-17-background-disabled {
   background-color: var(--surface-muted);
@@ -3811,6 +4039,10 @@ a { text-decoration: underline; }
 }
 .part-site-19-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-19-summary {
   background-color: var(--surface-muted);
@@ -3821,6 +4053,7 @@ a { text-decoration: underline; }
 .part-site-19-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-19-action {
   background-color: var(--button-text-bg);
@@ -3845,6 +4078,10 @@ a { text-decoration: underline; }
 }
 .part-site-19-state-label-default {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-19-background-default {
   background-color: var(--surface-muted);
@@ -3899,6 +4136,10 @@ a { text-decoration: underline; }
 }
 .part-site-19-state-label-hover {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-19-background-hover {
   background-color: var(--surface-muted);
@@ -3953,6 +4194,10 @@ a { text-decoration: underline; }
 }
 .part-site-19-state-label-active {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-19-background-active {
   background-color: var(--surface-muted);
@@ -4011,6 +4256,10 @@ a { text-decoration: underline; }
 }
 .part-site-19-state-label-focus {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-19-background-focus {
   background-color: var(--surface-muted);
@@ -4065,6 +4314,10 @@ a { text-decoration: underline; }
 }
 .part-site-19-state-label-selected {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-19-background-selected {
   background-color: var(--surface-muted);
@@ -4119,6 +4372,10 @@ a { text-decoration: underline; }
 }
 .part-site-19-state-label-disabled {
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-19-background-disabled {
   background-color: var(--surface-muted);
@@ -4165,6 +4422,10 @@ a { text-decoration: underline; }
 }
 .part-site-21-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-21-summary {
   background-color: var(--surface-muted);
@@ -4175,6 +4436,7 @@ a { text-decoration: underline; }
 .part-site-21-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-21-link {
   color: var(--link);
@@ -4191,6 +4453,10 @@ a { text-decoration: underline; }
 }
 .part-site-22-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-22-summary {
   background-color: var(--surface-muted);
@@ -4201,6 +4467,7 @@ a { text-decoration: underline; }
 .part-site-22-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-22-link {
   color: var(--link-hover);
@@ -4217,6 +4484,10 @@ a { text-decoration: underline; }
 }
 .part-site-23-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-23-summary {
   background-color: var(--surface-muted);
@@ -4227,6 +4498,7 @@ a { text-decoration: underline; }
 .part-site-23-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-23-link {
   color: var(--link-focus);
@@ -4243,6 +4515,10 @@ a { text-decoration: underline; }
 }
 .part-site-24-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-24-summary {
   background-color: var(--surface-muted);
@@ -4253,6 +4529,7 @@ a { text-decoration: underline; }
 .part-site-24-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-24-link {
   color: var(--link-active);
@@ -4269,6 +4546,10 @@ a { text-decoration: underline; }
 }
 .part-site-25-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-25-summary {
   background-color: var(--surface-muted);
@@ -4279,6 +4560,7 @@ a { text-decoration: underline; }
 .part-site-25-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-25-link {
   color: var(--link-visited);
@@ -4295,6 +4577,10 @@ a { text-decoration: underline; }
 }
 .part-site-26-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-26-summary {
   background-color: var(--surface-muted);
@@ -4305,6 +4591,7 @@ a { text-decoration: underline; }
 .part-site-26-support {
   color: var(--text-muted);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-26-link {
   color: var(--link-disabled);
@@ -4325,10 +4612,15 @@ a { text-decoration: underline; }
 }
 .part-site-28-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-28-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-28-field {
   background-color: var(--control-background);
@@ -4372,10 +4664,15 @@ a { text-decoration: underline; }
 }
 .part-site-29-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-29-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-29-field {
   background-color: var(--control-background);
@@ -4416,10 +4713,15 @@ a { text-decoration: underline; }
 }
 .part-site-30-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-30-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-30-field {
   background-color: var(--control-background);
@@ -4460,10 +4762,15 @@ a { text-decoration: underline; }
 }
 .part-site-31-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-31-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-31-field {
   background-color: var(--control-background);
@@ -4504,10 +4811,15 @@ a { text-decoration: underline; }
 }
 .part-site-32-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-32-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-32-field {
   background-color: var(--control-background);
@@ -4548,10 +4860,15 @@ a { text-decoration: underline; }
 }
 .part-site-33-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-33-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-33-field {
   background-color: var(--control-background);
@@ -4592,10 +4909,15 @@ a { text-decoration: underline; }
 }
 .part-site-34-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-34-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-34-field {
   background-color: var(--control-background);
@@ -4639,10 +4961,15 @@ a { text-decoration: underline; }
 }
 .part-site-35-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-35-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-35-field {
   background-color: var(--control-background);
@@ -4684,10 +5011,15 @@ a { text-decoration: underline; }
 }
 .part-site-36-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-36-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-36-field {
   background-color: var(--control-focus-background);
@@ -4728,10 +5060,15 @@ a { text-decoration: underline; }
 }
 .part-site-37-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-37-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-37-field {
   background-color: var(--control-background);
@@ -4772,10 +5109,15 @@ a { text-decoration: underline; }
 }
 .part-site-38-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-38-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-38-field {
   background-color: var(--control-invalid-background);
@@ -4816,10 +5158,15 @@ a { text-decoration: underline; }
 }
 .part-site-39-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-39-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-39-field {
   background-color: var(--control-background);
@@ -4860,10 +5207,15 @@ a { text-decoration: underline; }
 }
 .part-site-40-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-40-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-40-field {
   background-color: var(--control-background);
@@ -4904,10 +5256,15 @@ a { text-decoration: underline; }
 }
 .part-site-41-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-41-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-41-field {
   background-color: var(--control-hover-background);
@@ -4948,10 +5305,15 @@ a { text-decoration: underline; }
 }
 .part-site-42-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-42-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-42-field {
   background-color: var(--control-background);
@@ -4992,10 +5354,15 @@ a { text-decoration: underline; }
 }
 .part-site-43-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-43-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-43-field {
   background-color: var(--control-active-background);
@@ -5036,10 +5403,15 @@ a { text-decoration: underline; }
 }
 .part-site-44-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-44-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-44-field {
   background-color: var(--control-background);
@@ -5080,10 +5452,15 @@ a { text-decoration: underline; }
 }
 .part-site-45-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-45-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-45-field {
   background-color: var(--control-valid-background);
@@ -5124,10 +5501,15 @@ a { text-decoration: underline; }
 }
 .part-site-46-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-46-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-46-field {
   background-color: var(--control-background);
@@ -5168,10 +5550,15 @@ a { text-decoration: underline; }
 }
 .part-site-47-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-47-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-47-field {
   background-color: var(--control-background);
@@ -5212,10 +5599,15 @@ a { text-decoration: underline; }
 }
 .part-site-48-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-48-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-48-field {
   background-color: var(--control-readonly-background);
@@ -5256,10 +5648,15 @@ a { text-decoration: underline; }
 }
 .part-site-49-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-49-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-49-field {
   background-color: var(--control-background);
@@ -5300,10 +5697,15 @@ a { text-decoration: underline; }
 }
 .part-site-50-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-50-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-50-field {
   background-color: var(--control-background);
@@ -5344,10 +5746,15 @@ a { text-decoration: underline; }
 }
 .part-site-51-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-51-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-51-field {
   background-color: var(--control-disabled-background);
@@ -5389,10 +5796,15 @@ a { text-decoration: underline; }
 }
 .part-site-52-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-52-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-52-field {
   background-color: var(--control-background);
@@ -5434,10 +5846,15 @@ a { text-decoration: underline; }
 }
 .part-site-53-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-53-helper {
   color: var(--control-helper-text);
   font-size: 0.75rem;
+  max-inline-size: 65ch;
 }
 .part-site-53-field {
   background-color: var(--control-background);
@@ -5482,6 +5899,10 @@ a { text-decoration: underline; }
 }
 .part-site-55-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-55-action {
   background-color: var(--button-primary-bg);
@@ -5513,6 +5934,10 @@ a { text-decoration: underline; }
 }
 .part-site-56-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-56-action {
   background-color: var(--button-primary-bg);
@@ -5544,6 +5969,10 @@ a { text-decoration: underline; }
 }
 .part-site-57-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-57-action {
   background-color: var(--button-primary-bg);
@@ -5575,6 +6004,10 @@ a { text-decoration: underline; }
 }
 .part-site-58-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-58-action {
   background-color: var(--button-primary-bg);
@@ -5606,6 +6039,10 @@ a { text-decoration: underline; }
 }
 .part-site-59-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-59-action {
   background-color: var(--button-primary-bg);
@@ -5637,6 +6074,10 @@ a { text-decoration: underline; }
 }
 .part-site-60-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-60-action {
   background-color: var(--button-primary-bg);
@@ -5668,6 +6109,10 @@ a { text-decoration: underline; }
 }
 .part-site-61-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-61-action {
   background-color: var(--button-primary-bg);
@@ -5702,6 +6147,10 @@ a { text-decoration: underline; }
 }
 .part-site-62-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-62-action {
   background-color: var(--button-primary-bg);
@@ -5733,6 +6182,10 @@ a { text-decoration: underline; }
 }
 .part-site-63-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-63-action {
   background-color: var(--button-primary-bg);
@@ -5764,6 +6217,10 @@ a { text-decoration: underline; }
 }
 .part-site-64-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-64-action {
   background-color: var(--button-primary-bg);
@@ -5795,6 +6252,10 @@ a { text-decoration: underline; }
 }
 .part-site-65-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-65-action {
   background-color: var(--button-primary-bg);
@@ -5826,6 +6287,10 @@ a { text-decoration: underline; }
 }
 .part-site-66-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-66-action {
   background-color: var(--button-primary-bg);
@@ -5857,6 +6322,10 @@ a { text-decoration: underline; }
 }
 .part-site-67-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-67-action {
   background-color: var(--button-primary-bg);
@@ -5888,6 +6357,10 @@ a { text-decoration: underline; }
 }
 .part-site-68-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-68-action {
   background-color: var(--button-primary-bg);
@@ -5920,6 +6393,10 @@ a { text-decoration: underline; }
 }
 .part-site-69-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-69-action {
   background-color: var(--button-primary-bg);
@@ -5952,6 +6429,10 @@ a { text-decoration: underline; }
 }
 .part-site-70-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-70-action {
   background-color: var(--button-primary-bg);
@@ -5987,6 +6468,10 @@ a { text-decoration: underline; }
 }
 .part-site-72-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-72-action {
   background-color: var(--button-primary-bg);
@@ -6022,6 +6507,10 @@ a { text-decoration: underline; }
 }
 .part-site-73-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-73-action {
   background-color: var(--button-primary-bg);
@@ -6057,6 +6546,10 @@ a { text-decoration: underline; }
 }
 .part-site-74-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-74-action {
   background-color: var(--button-primary-bg);
@@ -6092,6 +6585,10 @@ a { text-decoration: underline; }
 }
 .part-site-75-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-75-action {
   background-color: var(--button-primary-bg);
@@ -6127,6 +6624,10 @@ a { text-decoration: underline; }
 }
 .part-site-76-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-76-action {
   background-color: var(--button-primary-bg);
@@ -6162,6 +6663,10 @@ a { text-decoration: underline; }
 }
 .part-site-77-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-77-action {
   background-color: var(--button-primary-bg);
@@ -6197,6 +6702,10 @@ a { text-decoration: underline; }
 }
 .part-site-78-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-78-action {
   background-color: var(--button-primary-bg);
@@ -6232,6 +6741,10 @@ a { text-decoration: underline; }
 }
 .part-site-79-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-79-action {
   background-color: var(--button-primary-bg);
@@ -6267,6 +6780,10 @@ a { text-decoration: underline; }
 }
 .part-site-80-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-80-action {
   background-color: var(--button-primary-bg);
@@ -6302,6 +6819,10 @@ a { text-decoration: underline; }
 }
 .part-site-81-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-81-action {
   background-color: var(--button-primary-bg);
@@ -6337,6 +6858,10 @@ a { text-decoration: underline; }
 }
 .part-site-82-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-82-action {
   background-color: var(--button-primary-bg);
@@ -6372,6 +6897,10 @@ a { text-decoration: underline; }
 }
 .part-site-83-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-83-action {
   background-color: var(--button-primary-bg);
@@ -6407,6 +6936,10 @@ a { text-decoration: underline; }
 }
 .part-site-84-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-84-action {
   background-color: var(--button-primary-bg);
@@ -6442,6 +6975,10 @@ a { text-decoration: underline; }
 }
 .part-site-85-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-85-action {
   background-color: var(--button-primary-bg);
@@ -6477,6 +7014,10 @@ a { text-decoration: underline; }
 }
 .part-site-86-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-86-action {
   background-color: var(--button-primary-bg);
@@ -6512,6 +7053,10 @@ a { text-decoration: underline; }
 }
 .part-site-87-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-87-action {
   background-color: var(--button-primary-bg);
@@ -6547,6 +7092,10 @@ a { text-decoration: underline; }
 }
 .part-site-88-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-88-action {
   background-color: var(--button-primary-bg);
@@ -6582,6 +7131,10 @@ a { text-decoration: underline; }
 }
 .part-site-89-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-89-action {
   background-color: var(--button-primary-bg);
@@ -6617,6 +7170,10 @@ a { text-decoration: underline; }
 }
 .part-site-90-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-90-action {
   background-color: var(--button-primary-bg);
@@ -6652,6 +7209,10 @@ a { text-decoration: underline; }
 }
 .part-site-91-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-91-action {
   background-color: var(--button-primary-bg);
@@ -6687,6 +7248,10 @@ a { text-decoration: underline; }
 }
 .part-site-92-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-92-action {
   background-color: var(--button-primary-bg);
@@ -6722,6 +7287,10 @@ a { text-decoration: underline; }
 }
 .part-site-93-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-93-action {
   background-color: var(--button-primary-bg);
@@ -6757,6 +7326,10 @@ a { text-decoration: underline; }
 }
 .part-site-94-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-94-action {
   background-color: var(--button-primary-bg);
@@ -6792,6 +7365,10 @@ a { text-decoration: underline; }
 }
 .part-site-95-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-95-action {
   background-color: var(--button-primary-bg);
@@ -6827,6 +7404,10 @@ a { text-decoration: underline; }
 }
 .part-site-96-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-96-action {
   background-color: var(--button-primary-bg);
@@ -6862,6 +7443,10 @@ a { text-decoration: underline; }
 }
 .part-site-97-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-97-action {
   background-color: var(--button-primary-bg);
@@ -6897,6 +7482,10 @@ a { text-decoration: underline; }
 }
 .part-site-98-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-98-action {
   background-color: var(--button-primary-bg);
@@ -6932,6 +7521,10 @@ a { text-decoration: underline; }
 }
 .part-site-99-heading {
   font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 .part-site-99-action {
   background-color: var(--button-primary-bg);
@@ -7141,6 +7734,767 @@ a { text-decoration: underline; }
 .part-asset-image-card-weekend-kit {
   gap: var(--space-2);
 }
+.part-body {
+  max-inline-size: 65ch;
+}
+.part-order-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-item {
+  max-inline-size: 65ch;
+}
+.part-subtotal {
+  max-inline-size: 65ch;
+}
+.part-delivery-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-overlay-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-overlay-body {
+  max-inline-size: 65ch;
+}
+.part-inverse-body {
+  max-inline-size: 65ch;
+}
+.part-checkout-title {
+  font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-checkout-intro {
+  max-inline-size: 65ch;
+}
+.part-guide-heading {
+  font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-guide-intro {
+  max-inline-size: 65ch;
+}
+.part-site-1-selected-label {
+  max-inline-size: 65ch;
+}
+.part-site-3-body {
+  max-inline-size: 65ch;
+}
+.part-site-3-street {
+  max-inline-size: 65ch;
+}
+.part-site-3-options-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-5-body {
+  max-inline-size: 65ch;
+}
+.part-site-5-item {
+  max-inline-size: 65ch;
+}
+.part-site-5-state-guide {
+  max-inline-size: 65ch;
+}
+.part-site-7-body {
+  max-inline-size: 65ch;
+}
+.part-site-7-item {
+  max-inline-size: 65ch;
+}
+.part-site-7-state-guide {
+  max-inline-size: 65ch;
+}
+.part-site-9-body {
+  max-inline-size: 65ch;
+}
+.part-site-9-item {
+  max-inline-size: 65ch;
+}
+.part-site-9-state-guide {
+  max-inline-size: 65ch;
+}
+.part-site-11-body {
+  max-inline-size: 65ch;
+}
+.part-site-11-item {
+  max-inline-size: 65ch;
+}
+.part-site-11-state-guide {
+  max-inline-size: 65ch;
+}
+.part-site-13-body {
+  max-inline-size: 65ch;
+}
+.part-site-13-item {
+  max-inline-size: 65ch;
+}
+.part-site-13-state-guide {
+  max-inline-size: 65ch;
+}
+.part-site-15-body {
+  max-inline-size: 65ch;
+}
+.part-site-15-item {
+  max-inline-size: 65ch;
+}
+.part-site-15-state-guide {
+  max-inline-size: 65ch;
+}
+.part-site-17-body {
+  max-inline-size: 65ch;
+}
+.part-site-17-item {
+  max-inline-size: 65ch;
+}
+.part-site-17-state-guide {
+  max-inline-size: 65ch;
+}
+.part-site-19-body {
+  max-inline-size: 65ch;
+}
+.part-site-19-item {
+  max-inline-size: 65ch;
+}
+.part-site-19-state-guide {
+  max-inline-size: 65ch;
+}
+.part-site-21-body {
+  max-inline-size: 65ch;
+}
+.part-site-21-item {
+  max-inline-size: 65ch;
+}
+.part-site-22-body {
+  max-inline-size: 65ch;
+}
+.part-site-22-item {
+  max-inline-size: 65ch;
+}
+.part-site-23-body {
+  max-inline-size: 65ch;
+}
+.part-site-23-item {
+  max-inline-size: 65ch;
+}
+.part-site-24-body {
+  max-inline-size: 65ch;
+}
+.part-site-24-item {
+  max-inline-size: 65ch;
+}
+.part-site-25-body {
+  max-inline-size: 65ch;
+}
+.part-site-25-item {
+  max-inline-size: 65ch;
+}
+.part-site-26-body {
+  max-inline-size: 65ch;
+}
+.part-site-26-item {
+  max-inline-size: 65ch;
+}
+.part-site-28-body {
+  max-inline-size: 65ch;
+}
+.part-site-29-body {
+  max-inline-size: 65ch;
+}
+.part-site-30-body {
+  max-inline-size: 65ch;
+}
+.part-site-31-body {
+  max-inline-size: 65ch;
+}
+.part-site-32-body {
+  max-inline-size: 65ch;
+}
+.part-site-33-body {
+  max-inline-size: 65ch;
+}
+.part-site-34-body {
+  max-inline-size: 65ch;
+}
+.part-site-35-body {
+  max-inline-size: 65ch;
+}
+.part-site-36-body {
+  max-inline-size: 65ch;
+}
+.part-site-37-body {
+  max-inline-size: 65ch;
+}
+.part-site-38-body {
+  max-inline-size: 65ch;
+}
+.part-site-39-body {
+  max-inline-size: 65ch;
+}
+.part-site-40-body {
+  max-inline-size: 65ch;
+}
+.part-site-41-body {
+  max-inline-size: 65ch;
+}
+.part-site-42-body {
+  max-inline-size: 65ch;
+}
+.part-site-43-body {
+  max-inline-size: 65ch;
+}
+.part-site-44-body {
+  max-inline-size: 65ch;
+}
+.part-site-45-body {
+  max-inline-size: 65ch;
+}
+.part-site-46-body {
+  max-inline-size: 65ch;
+}
+.part-site-47-body {
+  max-inline-size: 65ch;
+}
+.part-site-48-body {
+  max-inline-size: 65ch;
+}
+.part-site-49-body {
+  max-inline-size: 65ch;
+}
+.part-site-50-body {
+  max-inline-size: 65ch;
+}
+.part-site-51-body {
+  max-inline-size: 65ch;
+}
+.part-site-52-body {
+  max-inline-size: 65ch;
+}
+.part-site-53-body {
+  max-inline-size: 65ch;
+}
+.part-site-55-body {
+  max-inline-size: 65ch;
+}
+.part-site-55-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-56-body {
+  max-inline-size: 65ch;
+}
+.part-site-56-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-57-body {
+  max-inline-size: 65ch;
+}
+.part-site-57-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-58-body {
+  max-inline-size: 65ch;
+}
+.part-site-58-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-59-body {
+  max-inline-size: 65ch;
+}
+.part-site-59-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-60-body {
+  max-inline-size: 65ch;
+}
+.part-site-60-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-61-body {
+  max-inline-size: 65ch;
+}
+.part-site-61-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-62-body {
+  max-inline-size: 65ch;
+}
+.part-site-62-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-63-body {
+  max-inline-size: 65ch;
+}
+.part-site-63-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-64-body {
+  max-inline-size: 65ch;
+}
+.part-site-64-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-65-body {
+  max-inline-size: 65ch;
+}
+.part-site-65-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-66-body {
+  max-inline-size: 65ch;
+}
+.part-site-66-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-67-body {
+  max-inline-size: 65ch;
+}
+.part-site-67-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-68-body {
+  max-inline-size: 65ch;
+}
+.part-site-68-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-69-body {
+  max-inline-size: 65ch;
+}
+.part-site-69-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-70-body {
+  max-inline-size: 65ch;
+}
+.part-site-70-body-1 {
+  max-inline-size: 65ch;
+}
+.part-site-72-body {
+  max-inline-size: 65ch;
+}
+.part-site-72-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-72-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-73-body {
+  max-inline-size: 65ch;
+}
+.part-site-73-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-73-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-74-body {
+  max-inline-size: 65ch;
+}
+.part-site-74-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-74-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-75-body {
+  max-inline-size: 65ch;
+}
+.part-site-75-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-75-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-76-body {
+  max-inline-size: 65ch;
+}
+.part-site-76-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-76-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-77-body {
+  max-inline-size: 65ch;
+}
+.part-site-77-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-77-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-78-body {
+  max-inline-size: 65ch;
+}
+.part-site-78-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-78-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-79-body {
+  max-inline-size: 65ch;
+}
+.part-site-79-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-79-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-80-body {
+  max-inline-size: 65ch;
+}
+.part-site-80-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-80-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-81-body {
+  max-inline-size: 65ch;
+}
+.part-site-81-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-81-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-82-body {
+  max-inline-size: 65ch;
+}
+.part-site-82-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-82-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-83-body {
+  max-inline-size: 65ch;
+}
+.part-site-83-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-83-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-84-body {
+  max-inline-size: 65ch;
+}
+.part-site-84-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-84-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-85-body {
+  max-inline-size: 65ch;
+}
+.part-site-85-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-85-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-86-body {
+  max-inline-size: 65ch;
+}
+.part-site-86-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-86-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-87-body {
+  max-inline-size: 65ch;
+}
+.part-site-87-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-87-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-88-body {
+  max-inline-size: 65ch;
+}
+.part-site-88-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-88-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-89-body {
+  max-inline-size: 65ch;
+}
+.part-site-89-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-89-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-90-body {
+  max-inline-size: 65ch;
+}
+.part-site-90-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-90-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-91-body {
+  max-inline-size: 65ch;
+}
+.part-site-91-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-91-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-92-body {
+  max-inline-size: 65ch;
+}
+.part-site-92-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-92-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-93-body {
+  max-inline-size: 65ch;
+}
+.part-site-93-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-93-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-94-body {
+  max-inline-size: 65ch;
+}
+.part-site-94-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-94-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-95-body {
+  max-inline-size: 65ch;
+}
+.part-site-95-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-95-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-96-body {
+  max-inline-size: 65ch;
+}
+.part-site-96-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-96-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-97-body {
+  max-inline-size: 65ch;
+}
+.part-site-97-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-97-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-98-body {
+  max-inline-size: 65ch;
+}
+.part-site-98-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-98-notice-body {
+  max-inline-size: 65ch;
+}
+.part-site-99-body {
+  max-inline-size: 65ch;
+}
+.part-site-99-notice-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-site-99-notice-body {
+  max-inline-size: 65ch;
+}
+.part-assets-heading {
+  font-size: 1.375rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-assets-intro {
+  max-inline-size: 65ch;
+}
+.part-assets-buttons-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-assets-buttons-copy {
+  max-inline-size: 65ch;
+}
+.part-asset-status {
+  max-inline-size: 65ch;
+}
+.part-assets-images-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-assets-images-copy {
+  max-inline-size: 65ch;
+}
+.part-assets-icons-title {
+  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.part-assets-icons-copy {
+  max-inline-size: 65ch;
+}
 .part-order { background-color: var(--surface); }
 [data-preview-role] { cursor: pointer; }
 [data-preview-role]:focus-visible { box-shadow: 0 0 0 1px #9D5700; }
@@ -7268,8 +8622,17 @@ a { text-decoration: underline; }
 .ds-button.ds-button--lg { min-height:calc(var(--button-min-height)*1.22); padding:calc(var(--button-pad-y)*1.22) calc(var(--button-pad-x)*1.22); font-size:1.125rem; }
 .ds-button[aria-busy="true"] { pointer-events:none; }
 
-:root { --space-unit:4px; --font-body:"Inter",system-ui,sans-serif; --button-radius:8px; --button-pad-x:16px; --button-pad-y:8px; }
-body { font-family:var(--font-body); font-size:14px; line-height:1.5; }
+:root { --space-unit:4px; --button-radius:8px; --button-pad-x:16px; --button-pad-y:8px; }
+:root { --font-body:"Inter",system-ui,sans-serif; --font-heading:var(--font-body);
+  --font-size-base:14px; --type-ratio:1.2; --body-leading:1.5; --heading-leading:1.18;
+  --body-letter-spacing:0em; --heading-letter-spacing:-0.02em; --heading-tracking:-0.02em; --heading-weight:700; --reading-measure:65ch;
+  --text-h3:16px; --text-hero-min:30px; --text-hero-max:38px; }
+body { font-family:var(--font-body); font-size:var(--font-size-base); line-height:var(--body-leading); letter-spacing:var(--body-letter-spacing); font-synthesis:none; }
+:is(h1,h2,h3), [data-mobile-site] :is(h1,h2,h3) { font-family:var(--font-heading); font-weight:var(--heading-weight); line-height:var(--heading-leading); letter-spacing:var(--heading-letter-spacing); }
+[data-mobile-site] .part-store { font-family:var(--font-heading); font-weight:var(--heading-weight); letter-spacing:var(--heading-letter-spacing); }
+button,input,[data-button-state] { font-family:var(--font-body); line-height:var(--body-leading); letter-spacing:var(--body-letter-spacing); }
+p { max-inline-size:var(--reading-measure); }
+[data-button-state] { font-size:16px; }
 .ds-button.ds-button { font-size:16px; }
 .ds-button.ds-button--sm { font-size:14px; }
 .ds-button.ds-button--lg { font-size:18px; }

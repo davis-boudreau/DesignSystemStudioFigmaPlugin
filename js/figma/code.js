@@ -41,12 +41,12 @@ figma.ui.onmessage = async message => {
         if(kind==="asset" && role.name!=="Surface")throw new Error("Choose Surface for an asset preview.");
         const brand = insertingRamp ? palette.brands.find(brand => brand.key === message.brandKey) : null;
         if (insertingRamp && (!brand || palette.brands.length !== 1 || !["Light", "Dark"].includes(message.theme))) throw new Error("Select a valid colour and theme before inserting a ramp.");
-        await loadCanvasFont(inserting?configuration.foundations:undefined);
+        await loadCanvasFont(inserting || insertingRamp?configuration.foundations:undefined);
         const bindings = message.createVariables === true
             ? (await PaletteVariables.load(figma.variables)).writePalette(palette)
             : null;
         if (insertingRamp) {
-            const node = await insertBrandRamp(brand, bindings?.[message.theme]);
+            const node = await insertBrandRamp(brand, bindings?.[message.theme],configuration);
             post("success", `Inserted ${brand.name} ramp (11 shades) on the current page.`, { payload: { nodeId: node.id } });
             figma.notify(`Inserted ${brand.name} ramp`);
             return;

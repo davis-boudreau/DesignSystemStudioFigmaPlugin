@@ -11,6 +11,8 @@ import { buttonStates, stateModifier, stateSelector } from '../js/button-states.
 import { websitePrimitiveName, websiteRoleName } from '../js/website-token-names.js';
 import { STUDIO_ASSETS, ASSET_VARIANTS, assetButtonCSS } from '../js/studio-assets.js';
 import { normalizeConfig } from '../js/studio-config.js';
+import { FONT_CATALOG, fontEntry, fontStack } from '../js/font-catalog.js';
+import { createHash } from 'node:crypto';
 import { SEMANTIC_ROLES, MAX_SEMANTIC_ROLES, orderSemanticRoles, isAdvancedRole } from '../js/semantic-roles.js';
 import { SITE_DEFAULTS, SITE_BRANDS, SITE_BRAND_REFERENCES, SITE_SOURCES, defaultColor } from '../js/theme-defaults.js';
 
@@ -396,7 +398,9 @@ test('configured buttons use semantic state tokens, geometry, icons and typograp
     assert.equal(button.paddingTop,10);
     assert.equal(button.layoutMode,'HORIZONTAL');
     assert.ok(layers.some(layer=>layer.pluginData?.['asset-graphic']==='check'));
-    assert.ok(layers.filter(layer=>layer.type==='TEXT').every(layer=>layer.fontName.family==='Roboto' && layer.lineHeight.value===160));
+    assert.ok(layers.filter(layer=>layer.type==='TEXT').every(layer=>layer.fontName.family==='Roboto'));
+    assert.equal(layers.find(layer=>layer.name==='heading / Text').lineHeight.value,118);
+    assert.equal(layers.find(layer=>layer.name==='CSS block').lineHeight.value,160);
     assert.equal(JSON.parse(root.pluginData['component-recipe']).configuration.button.radius,16);
     const variable=app.variables.find(variable=>variable.name==='color/semantic/success-focus');
     assert.equal(button.fills[0].boundVariables.color.id,variable.id);
@@ -426,7 +430,7 @@ test('header and asset configuration export independently of the mini site', asy
 
 test('invalid component configuration and asset selections fail before document writes', async () => {
     assert.throws(()=>normalizeConfig({button:{radius:-1}}),/radius/);
-    assert.throws(()=>normalizeConfig({foundations:{fontFamily:'unknown'}}),/Inter or Roboto/);
+    assert.throws(()=>normalizeConfig({foundations:{fontFamily:'unknown'}}),/open-source font catalogue/);
     const input={name:'Invalid',brands:SITE_BRANDS.map(([name,hex])=>({name,hex})),semantics:SITE_DEFAULTS};
     for(const extra of [
         {configuration:{button:{paddingX:100}}},
@@ -440,6 +444,78 @@ test('invalid component configuration and asset selections fail before document 
         assert.equal(app.variables.length,0);
         assert.equal(app.page.children.length,0);
     }
+});
+
+test('shared typography reaches every category, ramp CSS, and native heading/body text', async () => {
+    const input={name:'Type',brands:SITE_BRANDS.map(([name,hex])=>({name,hex})),semantics:SITE_DEFAULTS};
+    const palette=buildPalette(input);
+    const configuration=normalizeConfig({foundations:{fontFamily:'Roboto',headingFamily:'Inter',fontSize:16,typeRatio:1.25,lineHeight:1.6,headingLeading:1.1,bodyTracking:.01,headingTracking:-.03,headingWeight:700,readingMeasure:55}});
+    const groups=new Set();
+    for(const role of palette.semantics) {
+        if(groups.has(role.group))continue;groups.add(role.group);
+        const recipe=componentRecipe(palette,role,'Light',{configuration});
+        assert.match(recipe.css,/--font-body:"Roboto"/);
+        assert.match(recipe.css,/--font-heading:"Inter"/);
+        assert.match(recipe.websiteCSS,/--reading-measure:55ch/);
+        const parts=[];const walk=part=>{parts.push(part);part.children.forEach(walk)};walk(recipe.tree);
+        for(const part of parts.filter(part=>/^h[123]$/.test(part.tag))) {
+            assert.equal(recipe.styles[part.id].fontFamily,'Inter');
+            assert.equal(recipe.styles[part.id].leading,1.1);
+            assert.equal(recipe.styles[part.id].tracking,-.03);
+        }
+    }
+    const ramp=brandRampSnippet(palette.brands[0],configuration);
+    assert.match(ramp.css,/--font-heading:"Inter"/);assert.match(ramp.document,/--type-ratio:1.25/);
+    const app=launch();
+    await app.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:'color.semantic.primary-action',theme:'Light',exampleKind:'button',configuration,createVariables:false});
+    assert.equal(app.messages.at(-1).type,'success');
+    const layers=descendants(app.page.children[0]),heading=layers.find(layer=>layer.name==='heading / Text'),body=layers.find(layer=>layer.name==='CSS block');
+    assert.deepEqual(JSON.parse(JSON.stringify(heading.fontName)),{family:'Inter',style:'Bold'});
+    assert.ok(Math.abs(heading.lineHeight.value-110)<.001);
+    assert.equal(heading.letterSpacing.value,-3);
+    assert.equal(body.fontName.family,'Roboto');assert.equal(body.letterSpacing.value,1);
+    assert.throws(()=>normalizeConfig({foundations:{typeRatio:2}}),/typeRatio/);
+    assert.throws(()=>normalizeConfig({foundations:{headingWeight:900}}),/Regular or Bold/);
+});
+
+test('open-source font pack includes verified files, licenses, serif stacks and actual supported weights', async () => {
+    const manifest=JSON.parse(await readFile('assets/fonts/manifest.json','utf8'));
+    assert.equal(FONT_CATALOG.length,17);assert.equal(manifest.families.length,17);
+    assert.equal(FONT_CATALOG.filter(font=>font.category==='sans-serif').length,9);
+    assert.equal(FONT_CATALOG.filter(font=>font.category==='serif').length,8);
+    for(const font of manifest.families) {
+        assert.equal(font.license,'OFL-1.1');
+        const license=await readFile(`assets/fonts/${font.id}/OFL.txt`,'utf8');
+        assert.match(license,/SIL OPEN FONT LICENSE Version 1.1/);
+        for(const face of font.faces) {
+            const bytes=await readFile(`assets/fonts/${face.file}`);
+            assert.equal(bytes.subarray(0,4).toString(),'wOF2');
+            assert.equal(createHash('sha256').update(bytes).digest('hex'),face.sha256);
+        }
+        assert.equal(normalizeConfig({foundations:{fontFamily:font.family}}).foundations.fontFamily,font.family);
+    }
+    assert.match(fontStack('DM Sans'),/system-ui,sans-serif/);
+    assert.match(fontStack('DM Serif Display'),/Georgia.*serif/);
+    assert.equal(normalizeConfig({foundations:{headingFamily:'DM Serif Text'}}).foundations.headingWeight,400);
+    assert.throws(()=>normalizeConfig({foundations:{headingFamily:'DM Serif Display',headingWeight:700}}),/Regular.*only/);
+    const css=await readFile('assets/fonts/fonts.css','utf8');
+    assert.match(css,/@font-face/);assert.doesNotMatch(css,/https?:\/\//);
+});
+
+test('DM and serif fonts export with their real weights; unavailable Figma fonts fail before writes', async () => {
+    const input={name:'DM',brands:SITE_BRANDS.map(([name,hex])=>({name,hex})),semantics:SITE_DEFAULTS};
+    const configuration=normalizeConfig({foundations:{fontFamily:'DM Sans',headingFamily:'DM Serif Display'}});
+    const app=launch();
+    await app.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:'color.semantic.primary-action',theme:'Light',exampleKind:'button',configuration,createVariables:true});
+    assert.equal(app.messages.at(-1).type,'success');
+    const layers=descendants(app.page.children[0]);
+    assert.deepEqual(JSON.parse(JSON.stringify(layers.find(node=>node.name==='heading / Text').fontName)),{family:'DM Serif Display',style:'Regular'});
+    assert.equal(layers.find(node=>node.name==='CSS block').fontName.family,'DM Sans');
+    const missing=launch({missingFont:'DM Sans'});
+    await missing.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:'color.semantic.primary-action',theme:'Light',exampleKind:'button',configuration,createVariables:true});
+    assert.equal(missing.messages.at(-1).type,'error');
+    assert.match(missing.messages.at(-1).details,/DM Sans Regular is not available/);
+    assert.equal(missing.variables.length,0);assert.equal(missing.page.children.length,0);
 });
 
 test('Studio assets reuse reference artwork/buttons and export editable SVGs with mobile dimensions', async () => {
@@ -565,7 +641,7 @@ test('every category can insert its contextual recipe without variables', async 
     assert.equal(app.collections.length, 0);
 });
 
-function launch({ fontError = false, textError = false, reactionError = false, modeLimit = Infinity, modeError = null } = {}) {
+function launch({ fontError = false, missingFont = null, textError = false, reactionError = false, modeLimit = Infinity, modeError = null } = {}) {
     const collections = [], variables = [], messages = [], loadedFonts = [];
     let nextId = 0;
     function node(type) {
@@ -628,6 +704,7 @@ function launch({ fontError = false, textError = false, reactionError = false, m
         notify() {},
         ui: { postMessage(message) { messages.push(message); } },
         viewport: { center: { x: 0, y: 0 }, scrollAndZoomIntoView(nodes) { this.focus = nodes; } },
+        async listAvailableFontsAsync() { return FONT_CATALOG.filter(font=>font.family!==missingFont).flatMap(font=>font.weights.map(weight=>({fontName:{family:font.family,style:weight===700?'Bold':'Regular'}}))); },
         async loadFontAsync(font) {
             if (fontError) throw new Error('Font unavailable');
             loadedFonts.push(font);
@@ -651,7 +728,7 @@ function launch({ fontError = false, textError = false, reactionError = false, m
         },
         createRectangle() { const value = node('RECTANGLE'); this.currentPage.appendChild(value); return value; },
         createText() {
-            assert.ok(loadedFonts.some(font => ['Inter','Roboto'].includes(font.family) && font.style === 'Regular'), 'font must load before text creation');
+            assert.ok(loadedFonts.some(font => fontEntry(font.family) && font.style === 'Regular'), 'font must load before text creation');
             if (textError) throw new Error('Text creation failed');
             const value = node('TEXT'); this.currentPage.appendChild(value); return value;
         },

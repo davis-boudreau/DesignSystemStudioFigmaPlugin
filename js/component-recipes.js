@@ -1,11 +1,13 @@
 import { SampleColors, sampleSpec, sampleContext } from "./sample-spec.js";
 import { keyOf } from "./theme-defaults.js";
 import { cssTokenSheet, responsiveCardCSS, tailwindExample } from "./css-tokens.js";
-import { buttonStates, stateSelector, stateModifier } from "./button-states.js";
+import { createButtonTree, buttonLesson } from "./components/button.js";
 import { mobileSiteModel } from "./mobile-site.js";
 import { assetButtonCSS } from "./studio-assets.js";
 import { normalizeConfig, configurationCSS } from "./studio-config.js";
 import { configureRecipe } from "./configured-recipes.js";
+import { getComponent } from "./components/index.js";
+import { resolveLayoutModel } from "./layout-model.js";
 
 // Stored component recipes are a small, explicit layout model. Both the HTML/CSS
 // preview and native Figma renderer consume this tree; no arbitrary CSS is parsed.
@@ -98,19 +100,7 @@ export const COMPONENT_RECIPES = {
     feedback: () => node("card", "section", "", [heading("Order status"), body("Your latest checkout update."),
         node("notice", "section", "", [node("icon", "span", "●"), node("notice-title", "h3", "Order received"),
             node("notice-body", "p", "Your confirmation email is on its way.")], { role: "status" }), button("View order")]),
-    action: (group = "Primary action") => node("card", "section", "", [heading("Ready to check out?"),
-        body("Your cart · 2 items"), node("summary", "section", "", [node("item", "p", "Everyday essentials"), node("total", "strong", "$64.00")]),
-        node("state-guide", "p", "Compare six button states. Click Background, Text, or Border to inspect its token."),
-        ...buttonStates(group).map(state => node(`state-${state.state}`, "section", "", [
-            node(`state-label-${state.state}`, "h3", state.state[0].toUpperCase() + state.state.slice(1)),
-            node(state.id, "button", "", [node(`label-${state.state}`, "span", "Place order")], {
-                type: "button", "data-button-state": state.state, disabled: state.state === "disabled",
-                ...(state.state === "selected" ? { "aria-pressed": "true" } : {}) }),
-            node(`roles-${state.state}`, "div", "", [
-                button("Background", `background-${state.state}`), button("Text", `foreground-${state.state}`), button("Border", `border-${state.state}`)
-            ])
-        ], { "data-button-card": state.state })),
-        node("support", "p", "Secure checkout · Free returns within 30 days")]),
+    action: createButtonTree,
     link: () => node("card", "section", "", [heading("Your order is on its way"), body("Order #1048 · Arriving Friday"),
         node("summary", "section", "", [node("item", "p", "Everyday essentials"), node("total", "strong", "$64.00")]),
         node("link", "a", "Track shipment →", [], { href: "#tracking" }), node("support", "p", "Tracking updates may take a few hours.")]),
@@ -132,10 +122,11 @@ export function componentRecipe(palette, role, theme, options = {}) {
     const colors = new SampleColors(palette.semantics);
     const spec = sampleSpec(role, colors, theme);
     const name = role.name.toLowerCase();
-    const family = !options.standalone && (options.site || ["header","asset"].includes(options.kind) || role.group === "Surfaces") ? "site" : role.group === "Borders and focus" ? "address" : role.group === "Text" ? "shipping" : role.group === "Surfaces" ? "checkout" : role.group === "Form controls" ? "form" : role.group === "Selection" ? "selection"
+    const component = !options.standalone ? getComponent(options.kind) : undefined;
+    const family = component?.family ?? (!options.standalone && (options.site || role.group === "Surfaces") ? "site" : role.group === "Borders and focus" ? "address" : role.group === "Text" ? "shipping" : role.group === "Surfaces" ? "checkout" : role.group === "Form controls" ? "form" : role.group === "Selection" ? "selection"
         : role.group === "Feedback" ? "feedback" : role.group.endsWith(" action") ? "action"
-        : role.group === "Links" ? "link" : "surface";
-    let tree = family === "site" ? null : COMPONENT_RECIPES[family](role.group);
+        : role.group === "Links" ? "link" : "surface");
+    let tree = component || ["site","action"].includes(family) ? null : COMPONENT_RECIPES[family](role.group);
     let nodeIndex;
     const find = id => {
         if (!nodeIndex) {
@@ -160,10 +151,19 @@ export function componentRecipe(palette, role, theme, options = {}) {
     let target = "card", property = "background-color", paint = "background";
     let actionState;
     const actionInspection = {};
-    if (family === "site") {
+    if (component || family === "action") {
+        const definition = component ?? getComponent("button");
+        const model = definition.build({palette,role,theme,colors,spec,config,assetKey:options.assetKey});
+        tree = model.tree;
+        for (const id of Object.keys(styles)) delete styles[id];
+        Object.assign(styles,model.styles);
+        Object.assign(actionInspection,model.inspection ?? {});
+        actionState = model.state;
+        target = model.target; property = model.property;
+    } else if (family === "site") {
         const model = mobileSiteModel(palette, role, theme, sampleRole => componentRecipe(palette,sampleRole,theme,{standalone:true}));
         tree = model.tree;
-        Object.assign(styles, model.styles);
+        Object.assign(styles,model.styles);
         target = model.target; property = model.property;
     } else if (family === "address") {
         for (const [id, roleName] of Object.entries(ADDRESS_BORDERS)) {
@@ -216,42 +216,6 @@ export function componentRecipe(palette, role, theme, options = {}) {
         target = name.includes("text") ? "choice" : "check";
         property = name.includes("border") ? "border-color" : name.includes("mark") || name.includes("text") ? "color" : "background-color";
         find("check").attributes.checked = spec.checked;
-    } else if (family === "action") {
-        const states = buttonStates(role.group);
-        actionState = states.find(state => [state.background, state.foreground, state.border].includes(role.name)) ?? states[0];
-        target = actionState.id;
-        for (const state of states) {
-            set(state.id, { background: color(state.background), color: color(state.foreground), border: color(state.border),
-                borderStyle: "solid", borderWidth: 1, padding: 12, radius: 6 });
-            set(`label-${state.state}`, { color: color(state.foreground) });
-            set(`state-${state.state}`, { gap: 8 });
-            set(`roles-${state.state}`, { gap: 8 });
-            set(`state-label-${state.state}`, { size: 13 });
-            find(`label-${state.state}`).text = spec.label;
-            actionInspection[state.id] = state.background;
-            actionInspection[`label-${state.state}`] = state.foreground;
-            find(`label-${state.state}`).attributes["data-preview-target"] = state.id;
-            for (const [part, roleName] of [["background", state.background], ["foreground", state.foreground], ["border", state.border]]) {
-                const id = `${part}-${state.state}`;
-                actionInspection[id] = roleName;
-                find(id).attributes["data-preview-target"] = state.id;
-                find(id).attributes["data-button-role"] = roleName;
-                set(id, { background: color("Surface muted"), color: color("Text"), border: color("Border"), borderStyle: "solid", borderWidth: 1, padding: 6, size: 11, radius: 4 });
-            }
-        }
-        set(states.find(state => state.state === "focus").id, { outline: color("Focus"), outlineStyle: "solid", outlineWidth: 3, outlineOffset: 2 });
-        find("heading").text = sampleContext(role.group);
-        find("support").text = spec.body;
-        const context = {
-            "Destructive action": ["Acme workspace · 4 members", "Shared files and access", "Admin"],
-            "Success action": ["Support ticket #1048", "Customer reply received", "Open"],
-            "Warning action": ["You're currently offline", "3 changes waiting to sync", "Pending"],
-            "Outline action": ["Invoice #1048", "Monthly subscription", "$64.00"],
-            "Text action": ["Browse the catalogue", "Category: Everyday essentials", "12 results"],
-            "Accent action": ["Member rewards", "Your next order", "15% off"]
-        }[role.group];
-        if (context) { find("body").text = context[0]; find("item").text = context[1]; find("total").text = context[2]; }
-        property = name.startsWith("on ") ? "color" : name.includes("border") ? "border-color" : "background-color";
     } else if (family === "feedback") {
         set("notice", { background: spec.background, color: spec.foreground, border: spec.border, padding: 16, gap: 8, radius: 8 });
         set("icon", { color: spec.accent });
@@ -270,6 +234,7 @@ export function componentRecipe(palette, role, theme, options = {}) {
         const assigned = colors.role(roleName);
         const attributes = find(id).attributes;
         attributes["data-preview-role"] = assigned?.name ?? roleName;
+        attributes["data-preview-label"] = assigned?.displayName ?? assigned?.name ?? roleName;
         attributes["data-preview-token"] = assigned?.token ?? "";
         attributes["data-preview-property"] = family === "action" ? roleName.startsWith("On ") ? "color" : roleName.endsWith(" border") ? "border-color" : "background-color"
             : family === "address" ? roleName === "Focus" ? "outline-color" : "border-color" : family === "shipping" ? "color" : "background-color";
@@ -277,10 +242,15 @@ export function componentRecipe(palette, role, theme, options = {}) {
         attributes.tabindex = "0";
     }
     if(!options.standalone) {
-        const configured=configureRecipe(tree,styles,config,options.kind,options.assetKey,colors,theme,role,target,property);
+        const configured=configureRecipe(tree,styles,config,component?.id,colors,theme,role,target,property);
         tree=configured.tree;target=configured.target;property=configured.property;nodeIndex=undefined;
     }
+    if (component) {
+        // Visibility controls can remove nodes; do not retain their unused styles.
+        for (const id of Object.keys(styles)) if (!find(id)) delete styles[id];
+    }
     const customProperty = `--${keyOf(role.name)}`;
+    resolveLayoutModel(tree,styles);
     const cssVariables = new Map([["--background", color("Background").hex], ["--text", color("Text").hex], [customProperty, own.hex]]);
     const cssLines = Object.entries(styles).filter(([id]) => find(id)).map(([id, style]) => {
         const rules = Object.entries(style).map(([key, value]) => {
@@ -311,22 +281,12 @@ export function componentRecipe(palette, role, theme, options = {}) {
     let productionCSS = "";
     let utilityOptions;
     if (actionState) {
-        const base = buttonStates(role.group)[0];
-        const declarations = state => `  background-color: var(--${keyOf(state.background)});\n  color: var(--${keyOf(state.foreground)});\n  border-color: var(--${keyOf(state.border)});`;
-        for (const roleName of [base.background, base.foreground, base.border]) {
-            const key = `--${keyOf(roleName)}`;
-            if (!usedVariables.includes(key)) usedVariables.push(key);
-        }
-        productionCSS = `\n\n/* Apply these tokens to a real button, not just the labelled state sample. */\n.button-example {\n${declarations(base)}\n  border-width: 1px;\n  border-style: solid;\n  padding: calc(var(--spacing) * 3);\n  border-radius: 0.375rem;\n}`;
-        if (actionState.state !== "default") {
-            const guard = ["hover", "active", "focus"].includes(actionState.state) ? ":not(:disabled)" : "";
-            productionCSS += `\n.button-example${stateSelector(actionState.state)}${guard} {\n${declarations(actionState)}${actionState.state === "disabled" ? "\n  cursor: not-allowed;" : actionState.state === "focus" ? "\n  outline: 3px solid var(--focus);\n  outline-offset: 2px;" : ""}\n}`;
-        }
-        const classes = state => `bg-${keyOf(state.background)} text-${keyOf(state.foreground)} border-${keyOf(state.border)}`.split(" ");
-        utilityOptions = { classes: ["border p-3 rounded-md", ...classes(base),
-            ...(actionState.state === "default" ? [] : classes(actionState).map(token => stateModifier(actionState.state) + token)),
-            ...(actionState.state === "focus" ? ["focus-visible:outline-3 focus-visible:outline-focus focus-visible:outline-offset-2"] : [])].join(" "),
-            attributes: actionState.state === "disabled" ? " disabled" : actionState.state === "selected" ? ' aria-pressed="true"' : "" };
+        const lesson = buttonLesson(role, actionState, styles[target], config.foundations);
+        productionCSS = lesson.css;
+        const selectedButton = find(target);
+        const icon = selectedButton.children.find(part => part.attributes["data-asset-kind"] === "icon");
+        utilityOptions = { ...lesson.utilityOptions, content: (icon ? recipeHTML(icon) : "") + escape(spec.label) };
+        usedVariables.push(...lesson.variables.filter(key => !usedVariables.includes(key)));
     }
     const learningTokens = cssTokenSheet(palette, new Map(usedVariables.map(key => [key, cssVariables.get(key)])), role, true);
     const tokens = cssTokenSheet(palette, cssVariables, role);
@@ -335,7 +295,7 @@ export function componentRecipe(palette, role, theme, options = {}) {
 .part-card input, .part-card button { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; }
 ` : responsiveCardCSS();
     const learningCSS = `/* ${role.name.replace(/\*\//g, "")} · ${theme} preview; set data-theme="light" or "dark" */\n${learningTokens.css}\n\n/* Consume the website token in the selected component */\n${learningTokens.rewrite(selectedRules + productionCSS + "\n\n" + responsive)}${learningTokens.alternative}`;
-    const tailwindCSS = tailwindExample(learningTokens, role, property, find(target).tag, name.includes("placeholder"), utilityOptions);
+    const tailwindCSS = tailwindExample(learningTokens, role, property, find(target).tag, name.includes("placeholder"), utilityOptions) + (actionState ? "\n" + configurationCSS(config,true) : "");
     const baseCSS = `* { box-sizing: border-box; }\nbody { margin: 0; padding: 24px; font: 14px/1.5 Inter, system-ui, sans-serif; background: var(--background, ${color("Background").hex}); color: var(--text, ${color("Text").hex}); }\nh2,h3,p { margin: 0; }\n.part-card, .part-summary, .part-notice { display: flex; flex-direction: column; gap: 12px; }\n.part-card { max-width: 480px; margin: auto; }\n.part-card, .part-field, .part-action, .part-notice, .part-summary { border: 1px solid transparent; }\ninput,button { font: inherit; }\n.part-field, .part-action { width: 100%; }\n.part-action { cursor: pointer; }\n.part-action:active { transform: translateY(1px); }\n.part-choice { display: flex; gap: 8px; align-items: center; }\n.part-check { appearance: none; width: 20px; height: 20px; border: 2px solid; display: inline-grid; place-items: center; flex: none; }\n.part-check:checked::after { content: '✓'; color: inherit; line-height: 1; }\n.part-check:indeterminate::after { content: '−'; color: inherit; }\na { text-decoration: underline; }\n`;
     const checkoutCSS = family === "checkout" ? `\n.part-header, .part-main, .part-footer, .part-order, .part-raised, .part-overlay, .part-inverse { display: flex; flex-direction: column; }\n.part-card { overflow: hidden; border-radius: 12px; }\n.part-raised button { font: inherit; text-align: left; border: 1px solid; cursor: pointer; }\n.part-raised button:disabled { cursor: not-allowed; }\n\n` : "";
     const shippingCSS = family === "shipping" ? `\n.part-shipping-header, .part-shipping-main, .part-shipping-footer { display: flex; flex-direction: column; }\n.part-instructions { font: inherit; width: 100%; border: 1px solid; }\n.part-instructions::placeholder { color: var(--placeholder); opacity: 1; }\n\n` : "";
@@ -353,87 +313,4 @@ export function componentRecipe(palette, role, theme, options = {}) {
     return { family, tree, styles, target, property, config, css, websiteCSS, siteBaseCSS, buttonCSS:family === "site" ? websiteTokens.rewrite(assetButtonCSS(palette))+"\n"+configurationCSS(config,true) : "", learningCSS:learningCSS+"\n"+configurationCSS(config,true), tailwindCSS, html: recipeHTML(tree), role, theme, indeterminate: spec.indeterminate === true };
 }
 
-export function componentDocument(recipe, previewRevision = null, fontCSS = "") {
-    const roleLiteral = JSON.stringify(recipe.role.name).replace(/</g, "\\u003c");
-    return `<!doctype html><html lang="en" data-theme="${recipe.theme.toLowerCase()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(recipe.role.name)}</title><style>${fontCSS}\n${recipe.css}</style></head><body>${recipe.html}<script>
-document.addEventListener('submit',event=>event.preventDefault());
-document.querySelectorAll('a').forEach(link=>link.addEventListener('click',event=>event.preventDefault()));
-const check=document.querySelector('.part-check'); if(check)check.indeterminate=${recipe.indeterminate};
-document.querySelectorAll('[data-indeterminate="true"]').forEach(check=>check.indeterminate=true);
-const marker=document.createElement('div');marker.className='active-marker';marker.setAttribute('aria-hidden','true');document.body.append(marker);
-const graphic=part=>part.dataset.previewTarget?document.querySelector('.part-'+part.dataset.previewTarget):part;
-const menuButton=document.querySelector('[data-site-menu]'),siteHeader=document.querySelector('.part-header');
-const setMenu=open=>{
-    if(!menuButton)return;
-    menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'Close navigation':'Open navigation');
-    siteHeader.dataset.menuOpen=String(open);
-};
-menuButton?.addEventListener('click',event=>{event.stopPropagation();setMenu(menuButton.getAttribute('aria-expanded')!=='true')});
-document.addEventListener('keydown',event=>{if(event.key==='Escape' && menuButton?.getAttribute('aria-expanded')==='true'){setMenu(false);menuButton.focus()}});
-const showView=page=>{
-    setMenu(false);
-    document.querySelectorAll('[data-site-screen]').forEach(screen=>screen.hidden=screen.dataset.siteScreen!==page);
-    document.querySelectorAll('[data-site-go]').forEach(button=>{if(button.dataset.siteGo===page)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')});
-};
-const reveal=part=>{
-    let object=graphic(part);for(let parent=object;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;if(parent.dataset.siteScreen)showView(parent.dataset.siteScreen)}
-};
-let active=[...document.querySelectorAll('[data-preview-token]')].find(part=>part.dataset.previewToken===${JSON.stringify(recipe.role.token)})??document.querySelector('[data-active-role]');
-if(active)reveal(active);
-const mark=part=>{
-    if(!part)return;active=part;
-    document.querySelectorAll('[data-active-role]').forEach(element=>element.removeAttribute('data-active-role'));
-    const object=graphic(part);marker.hidden=object.getClientRects().length===0;object.setAttribute('data-active-role',part.dataset.previewRole??${roleLiteral});
-    const rect=object.getBoundingClientRect();Object.assign(marker.style,{left:(rect.left+scrollX-7)+'px',top:(rect.top+scrollY-7)+'px',width:(rect.width+14)+'px',height:(rect.height+14)+'px'});
-};
-mark(active);addEventListener('resize',()=>mark(active));addEventListener('scroll',()=>mark(active));
-new ResizeObserver(()=>mark(active)).observe(document.querySelector('.part-card'));
-document.querySelectorAll('[data-site-go]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();showView(button.dataset.siteGo);scrollTo(0,0);mark(active)}));
-let bagCount=0;
-document.querySelectorAll('[data-asset-button]').forEach(button=>button.addEventListener('click',event=>{
-    if(button.closest('[data-site-screen="assets"]')){
-        event.stopPropagation();
-        if(button.disabled || button.getAttribute('aria-busy')==='true' || button.getAttribute('aria-disabled')==='true')return;
-        if(button.hasAttribute('data-asset-toggle'))button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
-        document.querySelector('.part-asset-status').textContent=button.hasAttribute('data-asset-toggle')?(button.getAttribute('aria-pressed')==='true'?'Saved for later.':'Removed from saved items.'):button.textContent+' selected.';
-    }
-}));
-document.querySelectorAll('[data-site-action="add"]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();bagCount++;document.querySelector('.part-overlay-body').textContent=bagCount+' Everyday Kit'+(bagCount===1?'':'s')+' in your bag. Free delivery included.';
-    const label=[...button.childNodes].find(node=>node.nodeType===Node.TEXT_NODE);if(label)label.textContent='Added to bag · '+bagCount;
-    const count=document.querySelector('.part-header-bag-count');if(count)count.textContent=String(bagCount);
-    document.querySelector('.part-header-bag')?.setAttribute('aria-label','Shopping bag, '+bagCount+' item'+(bagCount===1?'':'s'));
-}));
-document.querySelectorAll('[data-site-form="checkout"]').forEach(form=>form.addEventListener('submit',event=>{event.preventDefault();document.querySelector('.part-checkout-confirmation').textContent='Order received. Your confirmation is ready.'}));
-document.querySelector('.part-checkout-submit')?.addEventListener('click',event=>{
-    event.preventDefault();event.stopPropagation();
-    if(document.querySelector('.part-checkout-form').reportValidity())document.querySelector('.part-checkout-confirmation').textContent='Order received. Your confirmation is ready.';
-});
-const parts=[...document.querySelectorAll('[data-preview-role]')];
-if(parts.length){
-    const inspector=document.createElement('aside'); inspector.className='preview-inspector';
-    inspector.setAttribute('role','status'); inspector.setAttribute('aria-live','polite'); document.body.append(inspector);
-    const hex=value=>{const rgb=value.match(/^rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);return rgb?'#'+rgb.slice(1,4).map(value=>Number(value).toString(16).padStart(2,'0')).join('').toUpperCase():value};
-    const inspect=(part,interaction)=>{
-        const style=getComputedStyle(graphic(part),part.dataset.previewPlaceholder==='true'?'::placeholder':null);
-        let region=graphic(part), background=getComputedStyle(region).backgroundColor;
-        while(background==='rgba(0, 0, 0, 0)' && region.parentElement){region=region.parentElement;background=getComputedStyle(region).backgroundColor}
-        const property=part.dataset.previewProperty, value=hex(style.getPropertyValue(property));
-        inspector.textContent=part.dataset.previewRole+' · '+${JSON.stringify(recipe.theme)}+'\\n'+property+': '+value+'; background: '+hex(background)+'\\nfont-size: '+style.fontSize+'; font-weight: '+style.fontWeight+'; line-height: '+style.lineHeight;
-        if(interaction==='click'){
-            reveal(part);
-            document.title=part.dataset.previewRole;
-            parts.forEach(element=>{element.removeAttribute('data-selected-text');element.removeAttribute('data-selected-surface');element.removeAttribute('data-selected-border')});
-            part.setAttribute(part.hasAttribute('data-text-role')?'data-selected-text':part.hasAttribute('data-border-role')?'data-selected-border':'data-selected-surface','true');
-            mark(part);
-        }
-        parent.postMessage({type:'component-role-inspect',token:part.dataset.previewToken,interaction,previewRevision:${JSON.stringify(previewRevision)}},'*');
-    };
-    parts.forEach(part=>{
-        part.addEventListener('focus',()=>inspect(part,'focus'));
-        part.addEventListener('click',event=>{event.stopPropagation();inspect(part,'click')});
-        part.addEventListener('keydown',event=>{if(event.key==='Enter' || (event.key===' ' && part.tagName!=='INPUT')){event.preventDefault();inspect(part,'click')}});
-    });
-    inspect(active??parts[0],'initial');
-}
-</script></body></html>`;
-}
+export { componentDocument } from "./preview/document.js";

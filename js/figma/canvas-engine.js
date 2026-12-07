@@ -2,6 +2,7 @@ import { FONT, WIDTH, CONTENT, frame, text, configureTypography } from "./canvas
 import { populateBrandBoard } from "./brand-board.js";
 import { populateCategory } from "./category-sheet.js";
 import { SampleColors } from "../sample-spec.js";
+import { assetButtonWeight } from "../components/button.js";
 
 export async function loadCanvasFont(settings) {
     // Figma requires the font to be loaded before editing a text node.
@@ -9,6 +10,7 @@ export async function loadCanvasFont(settings) {
     configureTypography(settings);
     const required=[{...FONT}];
     if(settings)required.push({family:settings.headingFamily==="inherit"?settings.fontFamily:settings.headingFamily,style:settings.headingWeight===700?"Bold":"Regular"});
+    if(settings)required.push({family:settings.fontFamily,style:assetButtonWeight(settings)===700?"Bold":"Regular"});
     const unique=[...new Map(required.map(font=>[font.family+'/'+font.style,font])).values()];
     const available=await figma.listAvailableFontsAsync();
     for(const font of unique)if(!available.some(item=>item.fontName.family===font.family && item.fontName.style===font.style)) {

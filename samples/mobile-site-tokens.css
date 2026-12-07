@@ -860,6 +860,8 @@ a { text-decoration: underline; }
   font-size: 1.125rem;
   min-height: 58.56px;
   padding-inline: calc(var(--space-unit) * 4.88);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-header {
   background-color: var(--header-background);
@@ -993,6 +995,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-site-nav {
   gap: var(--space-2);
@@ -1105,6 +1109,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-checkout-confirmation {
   color: var(--text-muted);
@@ -1378,13 +1384,14 @@ a { text-decoration: underline; }
   background-color: var(--button-primary-bg);
   color: var(--button-primary-text);
   border-color: var(--button-primary-border);
-  padding: var(--space-2);
-  border-radius: 0.5rem;
   border-style: solid;
   border-width: 1px;
+  border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-5-label-default {
   color: var(--button-primary-text);
@@ -1438,11 +1445,12 @@ a { text-decoration: underline; }
   border-color: var(--button-primary-hover-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-5-label-hover {
   color: var(--button-primary-hover-text);
@@ -1496,11 +1504,12 @@ a { text-decoration: underline; }
   border-color: var(--button-primary-active-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-5-label-active {
   color: var(--button-primary-active-text);
@@ -1554,15 +1563,16 @@ a { text-decoration: underline; }
   border-color: var(--button-primary-focus-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
+  padding-inline: var(--space-4);
+  min-height: 48px;
+  font-size: 1rem;
+  gap: var(--space-2);
   outline-color: var(--focus);
   outline-style: solid;
   outline-width: 3px;
   outline-offset: 2px;
-  padding-inline: var(--space-4);
-  min-height: 48px;
-  font-size: 1rem;
 }
 .part-site-5-label-focus {
   color: var(--button-primary-focus-text);
@@ -1616,11 +1626,12 @@ a { text-decoration: underline; }
   border-color: var(--button-primary-selected-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-5-label-selected {
   color: var(--button-primary-selected-text);
@@ -1674,11 +1685,12 @@ a { text-decoration: underline; }
   border-color: var(--button-primary-disabled-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-5-label-disabled {
   color: var(--button-primary-disabled-text);
@@ -1761,13 +1773,14 @@ a { text-decoration: underline; }
   background-color: var(--button-secondary-bg);
   color: var(--button-secondary-text);
   border-color: var(--button-secondary-border);
-  padding: var(--space-2);
-  border-radius: 0.5rem;
   border-style: solid;
   border-width: 1px;
+  border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-7-label-default {
   color: var(--button-secondary-text);
@@ -1821,11 +1834,12 @@ a { text-decoration: underline; }
   border-color: var(--button-secondary-hover-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-7-label-hover {
   color: var(--button-secondary-hover-text);
@@ -1879,11 +1893,12 @@ a { text-decoration: underline; }
   border-color: var(--button-secondary-active-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-7-label-active {
   color: var(--button-secondary-active-text);
@@ -1937,15 +1952,16 @@ a { text-decoration: underline; }
   border-color: var(--button-secondary-focus-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
+  padding-inline: var(--space-4);
+  min-height: 48px;
+  font-size: 1rem;
+  gap: var(--space-2);
   outline-color: var(--focus);
   outline-style: solid;
   outline-width: 3px;
   outline-offset: 2px;
-  padding-inline: var(--space-4);
-  min-height: 48px;
-  font-size: 1rem;
 }
 .part-site-7-label-focus {
   color: var(--button-secondary-focus-text);
@@ -1999,11 +2015,12 @@ a { text-decoration: underline; }
   border-color: var(--button-secondary-selected-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-7-label-selected {
   color: var(--button-secondary-selected-text);
@@ -2057,11 +2074,12 @@ a { text-decoration: underline; }
   border-color: var(--button-secondary-disabled-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-7-label-disabled {
   color: var(--button-secondary-disabled-text);
@@ -2144,13 +2162,14 @@ a { text-decoration: underline; }
   background-color: var(--button-accent-bg);
   color: var(--button-accent-text);
   border-color: var(--button-accent-border);
-  padding: var(--space-2);
-  border-radius: 0.5rem;
   border-style: solid;
   border-width: 1px;
+  border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-9-label-default {
   color: var(--button-accent-text);
@@ -2204,11 +2223,12 @@ a { text-decoration: underline; }
   border-color: var(--button-accent-hover-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-9-label-hover {
   color: var(--button-accent-hover-text);
@@ -2262,11 +2282,12 @@ a { text-decoration: underline; }
   border-color: var(--button-accent-active-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-9-label-active {
   color: var(--button-accent-active-text);
@@ -2320,15 +2341,16 @@ a { text-decoration: underline; }
   border-color: var(--button-accent-focus-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
+  padding-inline: var(--space-4);
+  min-height: 48px;
+  font-size: 1rem;
+  gap: var(--space-2);
   outline-color: var(--focus);
   outline-style: solid;
   outline-width: 3px;
   outline-offset: 2px;
-  padding-inline: var(--space-4);
-  min-height: 48px;
-  font-size: 1rem;
 }
 .part-site-9-label-focus {
   color: var(--button-accent-focus-text);
@@ -2382,11 +2404,12 @@ a { text-decoration: underline; }
   border-color: var(--button-accent-selected-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-9-label-selected {
   color: var(--button-accent-selected-text);
@@ -2440,11 +2463,12 @@ a { text-decoration: underline; }
   border-color: var(--button-accent-disabled-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-9-label-disabled {
   color: var(--button-accent-disabled-text);
@@ -2527,13 +2551,14 @@ a { text-decoration: underline; }
   background-color: var(--button-destructive-bg);
   color: var(--button-destructive-text);
   border-color: var(--button-destructive-border);
-  padding: var(--space-2);
-  border-radius: 0.5rem;
   border-style: solid;
   border-width: 1px;
+  border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-11-label-default {
   color: var(--button-destructive-text);
@@ -2587,11 +2612,12 @@ a { text-decoration: underline; }
   border-color: var(--button-destructive-hover-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-11-label-hover {
   color: var(--button-destructive-hover-text);
@@ -2645,11 +2671,12 @@ a { text-decoration: underline; }
   border-color: var(--button-destructive-active-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-11-label-active {
   color: var(--button-destructive-active-text);
@@ -2703,15 +2730,16 @@ a { text-decoration: underline; }
   border-color: var(--button-destructive-focus-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
+  padding-inline: var(--space-4);
+  min-height: 48px;
+  font-size: 1rem;
+  gap: var(--space-2);
   outline-color: var(--focus);
   outline-style: solid;
   outline-width: 3px;
   outline-offset: 2px;
-  padding-inline: var(--space-4);
-  min-height: 48px;
-  font-size: 1rem;
 }
 .part-site-11-label-focus {
   color: var(--button-destructive-focus-text);
@@ -2765,11 +2793,12 @@ a { text-decoration: underline; }
   border-color: var(--button-destructive-selected-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-11-label-selected {
   color: var(--button-destructive-selected-text);
@@ -2823,11 +2852,12 @@ a { text-decoration: underline; }
   border-color: var(--button-destructive-disabled-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-11-label-disabled {
   color: var(--button-destructive-disabled-text);
@@ -2910,13 +2940,14 @@ a { text-decoration: underline; }
   background-color: var(--button-success-bg);
   color: var(--button-success-text);
   border-color: var(--button-success-border);
-  padding: var(--space-2);
-  border-radius: 0.5rem;
   border-style: solid;
   border-width: 1px;
+  border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-13-label-default {
   color: var(--button-success-text);
@@ -2970,11 +3001,12 @@ a { text-decoration: underline; }
   border-color: var(--button-success-hover-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-13-label-hover {
   color: var(--button-success-hover-text);
@@ -3028,11 +3060,12 @@ a { text-decoration: underline; }
   border-color: var(--button-success-active-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-13-label-active {
   color: var(--button-success-active-text);
@@ -3086,15 +3119,16 @@ a { text-decoration: underline; }
   border-color: var(--button-success-focus-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
+  padding-inline: var(--space-4);
+  min-height: 48px;
+  font-size: 1rem;
+  gap: var(--space-2);
   outline-color: var(--focus);
   outline-style: solid;
   outline-width: 3px;
   outline-offset: 2px;
-  padding-inline: var(--space-4);
-  min-height: 48px;
-  font-size: 1rem;
 }
 .part-site-13-label-focus {
   color: var(--button-success-focus-text);
@@ -3148,11 +3182,12 @@ a { text-decoration: underline; }
   border-color: var(--button-success-selected-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-13-label-selected {
   color: var(--button-success-selected-text);
@@ -3206,11 +3241,12 @@ a { text-decoration: underline; }
   border-color: var(--button-success-disabled-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-13-label-disabled {
   color: var(--button-success-disabled-text);
@@ -3293,13 +3329,14 @@ a { text-decoration: underline; }
   background-color: var(--button-warning-bg);
   color: var(--button-warning-text);
   border-color: var(--button-warning-border);
-  padding: var(--space-2);
-  border-radius: 0.5rem;
   border-style: solid;
   border-width: 1px;
+  border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-15-label-default {
   color: var(--button-warning-text);
@@ -3353,11 +3390,12 @@ a { text-decoration: underline; }
   border-color: var(--button-warning-hover-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-15-label-hover {
   color: var(--button-warning-hover-text);
@@ -3411,11 +3449,12 @@ a { text-decoration: underline; }
   border-color: var(--button-warning-active-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-15-label-active {
   color: var(--button-warning-active-text);
@@ -3469,15 +3508,16 @@ a { text-decoration: underline; }
   border-color: var(--button-warning-focus-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
+  padding-inline: var(--space-4);
+  min-height: 48px;
+  font-size: 1rem;
+  gap: var(--space-2);
   outline-color: var(--focus);
   outline-style: solid;
   outline-width: 3px;
   outline-offset: 2px;
-  padding-inline: var(--space-4);
-  min-height: 48px;
-  font-size: 1rem;
 }
 .part-site-15-label-focus {
   color: var(--button-warning-focus-text);
@@ -3531,11 +3571,12 @@ a { text-decoration: underline; }
   border-color: var(--button-warning-selected-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-15-label-selected {
   color: var(--button-warning-selected-text);
@@ -3589,11 +3630,12 @@ a { text-decoration: underline; }
   border-color: var(--button-warning-disabled-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-15-label-disabled {
   color: var(--button-warning-disabled-text);
@@ -3676,13 +3718,14 @@ a { text-decoration: underline; }
   background-color: var(--button-outline-bg);
   color: var(--button-outline-text);
   border-color: var(--button-outline-border);
-  padding: var(--space-2);
-  border-radius: 0.5rem;
   border-style: solid;
   border-width: 1px;
+  border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-17-label-default {
   color: var(--button-outline-text);
@@ -3736,11 +3779,12 @@ a { text-decoration: underline; }
   border-color: var(--button-outline-hover-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-17-label-hover {
   color: var(--button-outline-hover-text);
@@ -3794,11 +3838,12 @@ a { text-decoration: underline; }
   border-color: var(--button-outline-active-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-17-label-active {
   color: var(--button-outline-active-text);
@@ -3852,15 +3897,16 @@ a { text-decoration: underline; }
   border-color: var(--button-outline-focus-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
+  padding-inline: var(--space-4);
+  min-height: 48px;
+  font-size: 1rem;
+  gap: var(--space-2);
   outline-color: var(--focus);
   outline-style: solid;
   outline-width: 3px;
   outline-offset: 2px;
-  padding-inline: var(--space-4);
-  min-height: 48px;
-  font-size: 1rem;
 }
 .part-site-17-label-focus {
   color: var(--button-outline-focus-text);
@@ -3914,11 +3960,12 @@ a { text-decoration: underline; }
   border-color: var(--button-outline-selected-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-17-label-selected {
   color: var(--button-outline-selected-text);
@@ -3972,11 +4019,12 @@ a { text-decoration: underline; }
   border-color: var(--button-outline-disabled-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-17-label-disabled {
   color: var(--button-outline-disabled-text);
@@ -4059,13 +4107,14 @@ a { text-decoration: underline; }
   background-color: var(--button-text-bg);
   color: var(--button-text-text);
   border-color: var(--button-text-border);
-  padding: var(--space-2);
-  border-radius: 0.5rem;
   border-style: solid;
   border-width: 1px;
+  border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-19-label-default {
   color: var(--button-text-text);
@@ -4119,11 +4168,12 @@ a { text-decoration: underline; }
   border-color: var(--button-text-hover-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-19-label-hover {
   color: var(--button-text-hover-text);
@@ -4177,11 +4227,12 @@ a { text-decoration: underline; }
   border-color: var(--button-text-active-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-19-label-active {
   color: var(--button-text-active-text);
@@ -4235,15 +4286,16 @@ a { text-decoration: underline; }
   border-color: var(--button-text-focus-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
+  padding-inline: var(--space-4);
+  min-height: 48px;
+  font-size: 1rem;
+  gap: var(--space-2);
   outline-color: var(--focus);
   outline-style: solid;
   outline-width: 3px;
   outline-offset: 2px;
-  padding-inline: var(--space-4);
-  min-height: 48px;
-  font-size: 1rem;
 }
 .part-site-19-label-focus {
   color: var(--button-text-focus-text);
@@ -4297,11 +4349,12 @@ a { text-decoration: underline; }
   border-color: var(--button-text-selected-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-19-label-selected {
   color: var(--button-text-selected-text);
@@ -4355,11 +4408,12 @@ a { text-decoration: underline; }
   border-color: var(--button-text-disabled-border);
   border-style: solid;
   border-width: 1px;
-  padding: var(--space-2);
   border-radius: 0.5rem;
+  padding: var(--space-2);
   padding-inline: var(--space-4);
   min-height: 48px;
   font-size: 1rem;
+  gap: var(--space-2);
 }
 .part-site-19-label-disabled {
   color: var(--button-text-disabled-text);
@@ -7559,6 +7613,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-button-secondary {
   background-color: var(--button-secondary-bg);
@@ -7571,6 +7627,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-button-accent {
   background-color: var(--button-accent-bg);
@@ -7583,6 +7641,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-button-destructive {
   background-color: var(--button-destructive-bg);
@@ -7595,6 +7655,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-button-success {
   background-color: var(--button-success-bg);
@@ -7607,6 +7669,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-button-warning {
   background-color: var(--button-warning-bg);
@@ -7619,6 +7683,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-button-outline {
   background-color: var(--button-outline-bg);
@@ -7631,6 +7697,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-button-text {
   background-color: var(--button-text-bg);
@@ -7643,6 +7711,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-size-sm {
   background-color: var(--button-primary-bg);
@@ -7655,6 +7725,8 @@ a { text-decoration: underline; }
   font-size: 0.875rem;
   min-height: 38.4px;
   padding-inline: calc(var(--space-unit) * 3.2);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-size-md {
   background-color: var(--button-primary-bg);
@@ -7667,6 +7739,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-size-lg {
   background-color: var(--button-primary-bg);
@@ -7679,6 +7753,8 @@ a { text-decoration: underline; }
   font-size: 1.125rem;
   min-height: 58.56px;
   padding-inline: calc(var(--space-unit) * 4.88);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-toggle {
   background-color: var(--button-secondary-bg);
@@ -7691,6 +7767,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-busy {
   background-color: var(--button-primary-bg);
@@ -7703,6 +7781,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-asset-disabled {
   background-color: var(--button-secondary-bg);
@@ -7715,6 +7795,8 @@ a { text-decoration: underline; }
   font-size: 1rem;
   min-height: 48px;
   padding-inline: var(--space-4);
+  gap: var(--space-2);
+  font-weight: 700;
 }
 .part-screen-assets {
   gap: var(--space-4);
@@ -8617,12 +8699,12 @@ a { text-decoration: underline; }
 .ds-button--text[aria-pressed="true"]:not(:disabled):not([aria-busy="true"]) { background-color:var(--button-text-selected); color:var(--button-text-selected-text); border-color:var(--button-text-selected-border); }
 .ds-button--text:disabled { background-color:var(--button-text-disabled); color:var(--button-text-disabled-text); border-color:var(--button-text-disabled-border); }
 /* Component classes take precedence over per-node fallback paint declarations. */
-.ds-button.ds-button { display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:.5em; min-height:var(--button-min-height); padding:var(--button-pad-y) var(--button-pad-x); font-size:1rem; font-weight:var(--button-font-weight); border-radius:var(--button-radius); }
+.ds-button.ds-button { display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:var(--button-gap,.5em); min-height:var(--button-min-height); padding:var(--button-pad-y) var(--button-pad-x); font-size:1rem; font-weight:var(--button-font-weight); border-radius:var(--button-radius); }
 .ds-button.ds-button--sm { min-height:calc(var(--button-min-height)*.8); padding:calc(var(--button-pad-y)*.8) calc(var(--button-pad-x)*.8); font-size:.875rem; }
 .ds-button.ds-button--lg { min-height:calc(var(--button-min-height)*1.22); padding:calc(var(--button-pad-y)*1.22) calc(var(--button-pad-x)*1.22); font-size:1.125rem; }
 .ds-button[aria-busy="true"] { pointer-events:none; }
 
-:root { --space-unit:4px; --button-radius:8px; --button-pad-x:16px; --button-pad-y:8px; }
+:root { --space-unit:4px; --button-radius:8px; --button-pad-x:16px; --button-pad-y:8px; --button-gap:8px; --button-font-weight:700; }
 :root { --font-body:"Inter",system-ui,sans-serif; --font-heading:var(--font-body);
   --font-size-base:14px; --type-ratio:1.2; --body-leading:1.5; --heading-leading:1.18;
   --body-letter-spacing:0em; --heading-letter-spacing:-0.02em; --heading-tracking:-0.02em; --heading-weight:700; --reading-measure:65ch;

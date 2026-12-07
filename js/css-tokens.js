@@ -53,7 +53,7 @@ export function tailwindExample(tokens, role, property, tag, placeholder = false
     const classes = options.classes ?? `${setup}${prefix}-${role.key}`;
     const attributes = options.attributes ?? "";
     const element = tag === "input" || tag === "hr" ? `<${tag} class="${classes}"${attributes}>`
-        : `<${tag} class="${classes}"${attributes}>...</${tag}>`;
+        : `<${tag} class="${classes}"${attributes}>${options.content ?? "..."}</${tag}>`;
     return `/* Tailwind v4 build input; compile with Tailwind.\n   Custom brand ramps use the 50–950 convention. */
 @import "tailwindcss";
 

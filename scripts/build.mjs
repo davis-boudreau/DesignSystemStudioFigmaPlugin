@@ -1,3 +1,4 @@
+import { renderConfigurationControls } from "../js/configuration-markup.js";
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +28,7 @@ const script = /<script\s+type="module"\s+src="\.\/js\/ui\/app\.js">\s*<\/script
 if (!stylesheet.test(template) || !script.test(template)) {
   throw new Error('UI template must reference the stylesheet and UI entry point.');
 }
-const html = template
+const html = renderConfigurationControls(template)
   .replace(stylesheet, () => `<style>${css}</style>`)
   .replace(script, () => `<script>${ui.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script>`);
 if (/(?:src|href)="\.\//.test(html)) throw new Error('UI assets were not fully inlined.');

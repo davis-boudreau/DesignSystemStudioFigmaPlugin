@@ -1,8 +1,12 @@
+import { layoutWidths, responsiveFontSize } from "../layout-model.js";
+import { createTextMetrics } from "./text-metrics.js";
 import { ACTIVE_COLOR, componentRecipe } from "../component-recipes.js";
 import { applyMode, frame, text, themedPaint, paint } from "./canvas-nodes.js";
 import { MOBILE_WIDTH } from "../limits.js";
 import mobileSiteCSS from "../../samples/mobile-site.css";
-import { STUDIO_ASSETS } from "../studio-assets.js";
+import { getComponent } from "../components/index.js";
+import { roleLabel } from "../role-identity.js";
+import { PROJECT_VERSION } from "../project-model.js";
 
 // Large site sources are split into conservative UTF-16 chunks, keeping every
 // UTF-8 plugin-data entry below Figma's 100 kB limit. Small recipes stay readable.
@@ -23,30 +27,25 @@ export async function insertComponent(palette, role, theme, binding, options = {
     const center = figma.viewport.center;
     let root;
     try {
-        const label=options.kind==="asset"?STUDIO_ASSETS[options.assetKey].name:options.kind==="header"?"Header":options.kind==="button"?`${recipe.config.button.variant} button · ${recipe.config.button.state}`:role.name;
+        const component = getComponent(options.kind);
+        const label = component ? component.title(recipe.config,options.assetKey) : roleLabel(role);
         root = frame(page, `${label} / ${theme} / ${options.kind ?? recipe.family}`, "VERTICAL", MOBILE_WIDTH, 24);
         applyMode(root, binding);
-        root.setPluginData("component-recipe", JSON.stringify({ version: 1, family: recipe.family, kind:options.kind,assetKey:options.assetKey,configuration:recipe.config,roleToken: role.token, theme }));
+        root.setPluginData("component-recipe", JSON.stringify({ version: 1, projectVersion:PROJECT_VERSION, family: recipe.family, kind:options.kind,assetKey:options.assetKey,configuration:recipe.config,roleId:role.id,roleToken: role.token, displayName:roleLabel(role),theme }));
         storeSource(root, "component-css", recipe.websiteCSS);
         storeSource(root, "component-html", recipe.html);
         root.setPluginData("component-selected-css", recipe.learningCSS);
         root.setPluginData("component-tailwind", recipe.tailwindCSS);
         let selected;
         const focusRings = [];
-        const nativeMenu=recipe.config.header.showMenu && recipe.config.header.showNavigation && recipe.config.header.breakpoint>MOBILE_WIDTH;
-        const bagWidth=(recipe.styles["header-bag"]?.padding ?? 8)*2+36+(recipe.styles["header-bag"]?.gap ?? 8);
-        const menuWidth=Math.max(44,(recipe.styles["header-menu"]?.padding ?? 8)*2+24);
-        const toolsWidth=(recipe.config.header.showBag?bagWidth:0)+(nativeMenu?menuWidth:0)+(recipe.config.header.showBag && nativeMenu?(recipe.styles["header-tools"]?.gap ?? 8):0);
-        function render(part, parent, width, inherited, inheritedSize=recipe.config.foundations.fontSize) {
-            // The native export uses the 390px header: compact bag action and
-            // visible navigation. The narrower browser layout uses the menu.
-            if (recipe.family === "site" && part.id === "header-menu" && !nativeMenu) return;
-            const style = { color: inherited, ...recipe.styles[part.id] };
-            const stateIcon=Boolean(part.attributes["data-button-state"] && part.children.some(child=>child.attributes["data-asset-kind"]==="icon"));
-            const horizontal = stateIcon || ["header-top","header-tools","header-bag"].includes(part.id) || Boolean(part.attributes["data-asset-button"] && part.children.length) || part.id === "choice" || part.id.startsWith("roles-") || ["choice", "roles"].includes(part.attributes["data-layout"]);
-            const container = frame(parent, `Component / ${part.id}`, horizontal ? "HORIZONTAL" : "VERTICAL", width, style.gap ?? 8);
-            if (part.id === "check" || part.attributes["data-ui-part"] === "check" || part.attributes["data-asset-kind"] === "icon") container.layoutGrow = 0;
-            if (["header-tools","header-bag"].includes(part.id)) container.layoutGrow = 0;
+        const readingWidth=createTextMetrics();
+        function render(part, parent, width, inherited) {
+            if(part.nativeLayout.hidden)return;
+            const style = {...inherited,...recipe.styles[part.id]};
+            if(part.nativeLayout.responsiveType)style.size=responsiveFontSize(part.nativeLayout.responsiveType,recipe.config.foundations);
+            const horizontal=part.nativeLayout.direction==="row";
+            const container=frame(parent,`Component / ${part.id}`,horizontal ? "HORIZONTAL" : "VERTICAL",width,style.gap ?? 8);
+            if(part.nativeLayout.sizing!=="fill") {container.layoutGrow=0;container.layoutAlign="INHERIT";}
             if (part.id === recipe.target) selected = container;
             container.itemSpacing = style.gap ?? 8;
             if (part.attributes["data-preview-token"]) container.setPluginData("semantic-role", part.attributes["data-preview-token"]);
@@ -63,29 +62,28 @@ export async function insertComponent(palette, role, theme, binding, options = {
                 if (style.border && style.outline) focusRings.push({ container, style });
             }
             if (style.opacity) container.opacity = style.opacity;
-            const inner = width - (style.paddingInline ?? padding) * 2;
-            const choice = part.id === "choice" || part.attributes["data-layout"] === "choice";
-            for (const child of part.children) {
-                const childWidth = part.id === "header-top" ? child.id === "header-tools" ? toolsWidth : inner - toolsWidth - (toolsWidth?(style.gap ?? 8):0)
-                    : part.id === "header-tools" ? child.id==="header-bag"?bagWidth:menuWidth : part.id === "header-bag" ? child.id === "header-bag-count" ? 12 : 24
-                    : (horizontal && child.attributes["data-asset-kind"] === "icon") || child.id === "check" || child.attributes["data-ui-part"] === "check" ? 24
-                    : stateIcon ? inner-24-(style.gap ?? 8)
-                    : part.id.startsWith("roles-") || part.attributes["data-layout"] === "roles" ? (inner - (style.gap ?? 8) * (part.children.length - 1)) / part.children.length : inner;
-                render(child,container,childWidth,style.color,style.size ?? inheritedSize);
-            }
+            const layout=layoutWidths(part,recipe.styles,width);
+            const {inner}=layout;
+            const typography={color:style.color,size:style.size,fontFamily:style.fontFamily,weight:style.weight,
+                leading:style.leading,tracking:style.tracking,textAlign:part.nativeLayout.textAlign ?? inherited.textAlign};
+            layout.children.forEach((child,index)=>render(child,container,layout.widths[index],typography));
             let content = part.text;
             if (part.tag === "input") content = part.attributes.type === "checkbox"
                 ? recipe.indeterminate ? "−" : part.attributes.checked ? "✓" : " "
                 : part.attributes.value || part.attributes.placeholder;
             if (content) {
-                const label = text(container, content, style.size ?? inheritedSize, horizontal ? inner - 24 - (style.gap ?? 8) : inner,
-                    themedPaint(style.color, variables), `${part.attributes["data-preview-role"] ?? part.id} / Text`);
-                if(style.fontFamily)label.fontName={family:style.fontFamily,style:style.weight===700?"Bold":"Regular"};
+                const size=style.size ?? recipe.config.foundations.fontSize;
+                const font={family:style.fontFamily ?? recipe.config.foundations.fontFamily,style:style.weight===700 ? "Bold" : "Regular"};
+                const measure=part.nativeLayout.maxTextCh;
+                const labelWidth=measure ? readingWidth(measure,font,size,layout.textWidth) : layout.textWidth;
+                const label=text(container,content,size,labelWidth,themedPaint(style.color,variables),`${part.attributes["data-preview-role"] ?? part.id} / Text`);
+                label.fontName=font;
                 if(style.leading!==undefined)label.lineHeight={unit:"PERCENT",value:style.leading*100};
                 if(style.tracking!==undefined)label.letterSpacing={unit:"PERCENT",value:style.tracking*100};
-                if (choice) { label.layoutGrow = 1; label.resize(inner - 24 - (style.gap ?? 8), label.height); }
-                if (part.tag === "a") label.textDecoration = "UNDERLINE";
-                if ((recipe.family === "action" && part.id.startsWith("label-")) || part.attributes["data-asset-button"]) label.textAlignHorizontal = "CENTER";
+                if(measure && labelWidth<layout.textWidth)label.layoutAlign="INHERIT";
+                if(horizontal)label.layoutGrow=1;
+                if(part.tag==="a")label.textDecoration="UNDERLINE";
+                label.textAlignHorizontal=typography.textAlign ?? "LEFT";
             }
             if (part.tag === "img" && part.attributes["data-studio-asset"]) {
                 const svg = decodeURIComponent(part.attributes.src.split(",").slice(1).join(","));
@@ -103,12 +101,12 @@ export async function insertComponent(palette, role, theme, binding, options = {
                 container.resize(width, style.height);
             }
         }
-        render(recipe.tree, root, MOBILE_WIDTH, recipe.styles.card.color);
+        render(recipe.tree,root,MOBILE_WIDTH,{color:recipe.styles.card.color});
         const cssBlock = frame(root, `CSS / ${role.name}`, "VERTICAL", MOBILE_WIDTH, 12);
         cssBlock.paddingTop = cssBlock.paddingBottom = cssBlock.paddingLeft = cssBlock.paddingRight = 16;
         cssBlock.fills = [paint("#F8FAFC")];
         cssBlock.cornerRadius = 12;
-        text(cssBlock, `Active: ${role.name}`, 18, 358, paint(ACTIVE_COLOR), "Active role");
+        text(cssBlock, `Active: ${roleLabel(role)}`, 18, 358, paint(ACTIVE_COLOR), "Active role");
         text(cssBlock, `${theme} · ${recipe.property}`, 12, 358, paint("#475467"), "CSS context");
         text(cssBlock, recipe.learningCSS, 12, 358, paint("#182230"), "CSS block");
         text(cssBlock, "Tailwind v4 · Optional build example", 16, 358, paint("#475467"), "Tailwind heading");

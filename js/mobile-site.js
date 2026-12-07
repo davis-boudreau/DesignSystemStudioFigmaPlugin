@@ -1,5 +1,7 @@
+import { createHeaderModel } from "./components/header.js";
+import { createAssetLibrary } from "./components/asset.js";
 import { SampleColors } from "./sample-spec.js";
-import { STUDIO_ASSETS, ASSET_VARIANTS, imageAsset, applyButtonAsset } from "./studio-assets.js";
+import { imageAsset, applyButtonAsset } from "./studio-assets.js";
 
 const node = (id, tag, text = "", children = [], attributes = {}) => ({ id, tag, text, children, attributes });
 const walk = (root, visit) => { visit(root); for (const child of root.children) walk(child, visit); };
@@ -18,12 +20,10 @@ export function mobileSiteModel(palette, selected, theme, recipeFor) {
     tree.attributes["data-mobile-site"] = "true";
     tree.attributes["data-mobile-family"] = "checkout";
     set("card", { padding: 0, gap: 0, radius: 24 });
-    set("header", { padding: 16, gap: 14 });
     set("main", { padding: 16, gap: 20 });
     set("footer", { padding: 20, gap: 8 });
     set("heading", { size: 34 });
-    find("store").text = "EVERYDAY / STUDIO";
-    find("secure").text = "Fewer things. Better choices.";
+    find("heading").layout={responsiveType:{min:30,max:38,viewportRatio:.08}};
     find("heading").text = "Good things. Everyday.";
     find("body").text = "Thoughtful essentials for wherever life takes you.";
     find("order-title").text = "The Weekend Kit";
@@ -53,23 +53,9 @@ export function mobileSiteModel(palette, selected, theme, recipeFor) {
     applyButtonAsset(add,"Primary",colors,theme,styles,"lg");
     add.children.push(imageAsset("add-bag-icon","bag",colors,theme,true,"On primary"));
     applyButtonAsset(find("bag-checkout"),"Primary",colors,theme,styles);
-    const nav = node("site-nav", "nav", "", ["shop","checkout","guide","assets"].map(page => node(`nav-${page}`,"button",
-        page[0].toUpperCase()+page.slice(1),[],{type:"button","data-site-go":page})), {id:"site-navigation","aria-label":"Main navigation"});
-    set("site-nav",{gap:8}); nav.attributes["data-layout"]="roles";
-    for(const page of ["shop","checkout","guide","assets"]) set(`nav-${page}`,{background:colors.color("Surface",theme),color:colors.color("Text",theme),border:colors.color("Border",theme),padding:8,radius:8});
-    const store = find("store"), tagline = find("secure");
-    tagline.tag = "span";
-    set("store",{size:13,color:colors.color("Heading",theme)});
-    set("secure",{size:11,color:colors.color("Text muted",theme)});
-    const brand = node("header-brand","button","",[store],{type:"button","data-site-go":"shop","aria-label":"Everyday Studio home"});
-    const bag = node("header-bag","button","",[imageAsset("header-bag-icon","bag",colors,theme,true),
-        node("header-bag-count","span","0",[],{"aria-live":"polite","aria-atomic":"true"})],{type:"button","data-site-go":"checkout","aria-label":"Shopping bag, 0 items"});
-    const menu = node("header-menu","button","",[imageAsset("header-menu-icon","menu",colors,theme,true)],
-        {type:"button","aria-label":"Open navigation","aria-controls":"site-navigation","aria-expanded":"false","data-site-menu":"true"});
-    const tools = node("header-tools","div","",[bag,menu]);
-    find("header").children = [node("header-top","div","",[brand,tools]),tagline,nav];
-    for (const id of ["header-top","header-tools","header-brand","header-bag","header-menu"])set(id,{gap:8});
-    for (const id of ["header-bag","header-menu"])set(id,{background:colors.color("Surface",theme),color:colors.color("Text",theme),border:colors.color("Border",theme),borderWidth:1,radius:8,padding:8,minHeight:44});
+    const header = createHeaderModel(colors, theme);
+    tree.children = tree.children.map(part => part.id === "header" ? header.tree : part);
+    Object.assign(styles, header.styles);
     const shop = node("screen-shop","section","",find("main").children,{"data-site-screen":"shop"});
     const checkout = node("screen-checkout","section","",[
         node("checkout-title","h2","Delivery, sorted."),node("checkout-intro","p","A few details, then you're on your way."),
@@ -121,7 +107,7 @@ export function mobileSiteModel(palette, selected, theme, recipeFor) {
                 for(const [id,value]of Object.entries(recipe.styles))styles[rename(id)]=value;
                 if(!complete){
                     let target;walk(part,element=>{if(element.id===rename(recipe.target))target=element});
-                    Object.assign(target.attributes,{"data-preview-role":role.name,"data-preview-token":role.token,
+                    Object.assign(target.attributes,{"data-preview-role":role.name,"data-preview-label":role.displayName ?? role.name,"data-preview-token":role.token,
                         "data-preview-property":recipe.property,"data-preview-placeholder":String(role.name.toLowerCase().includes("placeholder")),tabindex:"0"});
                     if (recipe.property === "caret-color") styles[target.id] = { ...styles[target.id], "caret-color": { token: role.token, hex: theme === "Dark" ? role.hexDark : role.hex } };
                 }
@@ -132,28 +118,9 @@ export function mobileSiteModel(palette, selected, theme, recipeFor) {
         sequence++;
     }
     applyButtonAsset(checkout.children[2].children.find(part=>part.id==="checkout-submit"),"Primary",colors,theme,styles);
-    const assetButton = (id,label,variant="Primary",size="md",attributes={}) => applyButtonAsset(node(id,"button",label,[],{type:"button"}),variant,colors,theme,styles,size,attributes);
-    const assets = node("screen-assets","section","",[
-        node("assets-heading","h2","Your asset library"),node("assets-intro","p","Build with consistent buttons, local illustrations, and a shared icon set."),
-        node("assets-buttons","section","",[node("assets-buttons-title","h3","Buttons"),
-            node("assets-buttons-copy","p","Eight variants. Three sizes. Keyboard focus, pressed, busy, and disabled states."),
-            ...ASSET_VARIANTS.map(variant=>assetButton(`asset-button-${variant.toLowerCase()}`,`${variant} action`,variant)),
-            ...["sm","md","lg"].map(size=>assetButton(`asset-size-${size}`,{sm:"Small button",md:"Medium button",lg:"Large button"}[size],"Primary",size)),
-            assetButton("asset-toggle","Save for later","Secondary","md",{"aria-pressed":"false","data-asset-toggle":"true"}),
-            assetButton("asset-busy","Saving your preferences","Primary","md",{"aria-busy":"true","aria-disabled":"true"}),
-            assetButton("asset-disabled","Currently unavailable","Secondary","md",{disabled:true}),
-            node("asset-status","p","Try a variant or save this item for later.",[],{role:"status","aria-live":"polite"})]),
-        node("assets-images","section","",[node("assets-images-title","h3","Images"),
-            node("assets-images-copy","p","Local SVG artwork scales cleanly and becomes editable vectors in Figma."),
-            ...Object.entries(STUDIO_ASSETS).filter(([,asset])=>asset.kind==="image").map(([key,asset])=>node(`asset-image-card-${key}`,"figure","",[
-                imageAsset(`asset-image-${key}`,key,colors,theme),node(`asset-caption-${key}`,"figcaption",asset.name)]))]),
-        node("assets-icons","section","",[node("assets-icons-title","h3","Icons"),node("assets-icons-copy","p","24px icons with consistent strokes. Pair icons with clear labels."),
-            ...Object.entries(STUDIO_ASSETS).filter(([,asset])=>asset.kind==="icon").map(([key,asset])=>node(`asset-icon-card-${key}`,"div","",[
-                imageAsset(`asset-icon-${key}`,key,colors,theme),node(`asset-icon-label-${key}`,"span",asset.name)]))])
-    ],{"data-site-screen":"assets",hidden:true});
-    for(const id of ["screen-assets","assets-buttons","assets-images","assets-icons"])set(id,{gap:16});
-    for(const key of Object.keys(STUDIO_ASSETS))set(`asset-image-card-${key}`,{gap:8});
-    find("main").children=[shop,checkout,guide,assets];
+    const assets = createAssetLibrary(colors, theme);
+    Object.assign(styles, assets.styles);
+    find("main").children=[shop,checkout,guide,assets.tree];
     for (const style of Object.values(styles)) if (style.border) {
         style.borderStyle ??= "solid";
         style.borderWidth ??= 1;

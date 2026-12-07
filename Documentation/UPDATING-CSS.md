@@ -13,15 +13,41 @@ not update the running plugin.
 | Contextual component previews, including forms and checkout | [js/component-recipes.js](../js/component-recipes.js) |
 | Everyday mini-site layout, typography, and responsive rules | [samples/mobile-site.css](../samples/mobile-site.css) |
 | Mini-site screens, content, and shared native layout/paint model | [js/mobile-site.js](../js/mobile-site.js) |
-| Reusable button variants/sizes, illustrations, and icon catalogue | [js/studio-assets.js](../js/studio-assets.js) |
-| Configuration defaults, ranges, and shared validation | [js/studio-config.js](../js/studio-config.js) |
-| Apply settings and extract standalone button/header/asset recipes | [js/configured-recipes.js](../js/configured-recipes.js) |
+| Button variants/sizes, contextual state cards, resolved geometry, and CSS/Tailwind lessons | [js/components/button.js](../js/components/button.js) |
+| Shared responsive header tree, colours, content and visibility settings | [js/components/header.js](../js/components/header.js) |
+| Standalone image/icon cards and the mini-site asset library | [js/components/asset.js](../js/components/asset.js) |
+| Reference website button CSS, illustrations, and icon catalogue | [js/studio-assets.js](../js/studio-assets.js) |
+| Setting labels, defaults, ranges and dropdown choices | [js/configuration-fields.js](../js/configuration-fields.js) |
+| Generated configuration control markup | [js/configuration-markup.js](../js/configuration-markup.js) |
+| Shared setting validation, font capability rules and typography CSS | [js/studio-config.js](../js/studio-config.js) |
+| Register a component's builder, preview role, title and export checks | [js/components/index.js](../js/components/index.js) |
+| Project data, serialization/migration, or selection by stable ID | [js/project-model.js](../js/project-model.js) |
+| Canonical role identity versus editable display label | [js/role-identity.js](../js/role-identity.js) |
+| Native row/column sizing and responsive typography snapshots | [js/layout-model.js](../js/layout-model.js) |
+| Native glyph measurement for reading width | [js/figma/text-metrics.js](../js/figma/text-metrics.js) |
+| Preview click/keyboard inspector, menu, bag and form behaviour | [js/preview/interactions.js](../js/preview/interactions.js) |
+| Offline iframe packaging and per-preview data | [js/preview/document.js](../js/preview/document.js) |
+| Apply shared typography/spacing settings and select the standalone button state | [js/configured-recipes.js](../js/configured-recipes.js) |
 | Configuration controls and preview selection | [js/ui/configuration.js](../js/ui/configuration.js) |
 | Selected brand and neutral ramp previews | [js/ramp-preview.js](../js/ramp-preview.js) |
 | Token aliases, responsive lesson CSS, or Tailwind example generation | [js/css-tokens.js](../js/css-tokens.js) |
 | Mapping exports to the Basic/Advanced website token vocabulary | [js/website-token-names.js](../js/website-token-names.js) |
 | Button state/role names and CSS/Tailwind state selectors | [js/button-states.js](../js/button-states.js) |
 | Supplied default theme colours | [samples/tokens.css](../samples/tokens.css), followed by the extraction step below |
+
+The `<!-- configuration:... -->` markers in `ui.html` expand into ordinary controls
+during `npm run build`. Edit the shared fields catalogue to change their values or
+bounds. Font grouping, weight choices and licenses remain explicit in the UI code.
+See the Badge template and walkthrough in README for adding a component.
+
+Role label edits change `displayName` in the project. Keep canonical `name`, `id`
+and token paths unchanged when changing presentation. Recipes use canonical names;
+labels can change while existing CSS aliases and Figma variables stay connected.
+
+For native layout, declare `layout` on the builder's nodes. The resolver produces
+`nativeLayout` after configuration; do not add ID checks to the renderer. See the
+README native support matrix before adding browser-only CSS. Preview interactions
+are authored JavaScript and must keep their dependencies inside `initializePreview()`.
 
 The component preview is a separate iframe. Rules in `css/studio.css` style the
 plugin around it; they do not style the content inside it. Component recipes

@@ -10,6 +10,7 @@
     "check:ui": "npm run build && node scripts/check-ui.mjs"
   },
   "devDependencies": {
+    "@tailwindcss/node": "^4.3.5",
     "esbuild": "^0.27.0"
   }
 }

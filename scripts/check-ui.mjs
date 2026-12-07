@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { SITE_BRANDS, SITE_BRAND_REFERENCES, SITE_DEFAULTS, defaultColor } from '../js/theme-defaults.js';
 import { buttonStates } from '../js/button-states.js';
 import { FONT_CATALOG } from '../js/font-catalog.js';
+import { compile } from '@tailwindcss/node';
 
 const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].filter(Boolean);
 let executable;
@@ -438,6 +439,34 @@ try {
     const configuredButton=await preview('Success focus',`(() => {const button=document.querySelector('.part-action-focus'),style=getComputedStyle(button);
         return {radius:style.borderRadius,padding:style.paddingLeft,states:document.querySelectorAll('[data-button-state]').length,icon:!!document.querySelector('[data-studio-asset=check]'),font:getComputedStyle(document.body).fontFamily};})()`);
     assert.equal(configuredButton.radius,'16px');assert.equal(configuredButton.padding,'24px');assert.equal(configuredButton.states,1);assert.equal(configuredButton.icon,true);assert.match(configuredButton.font,/Roboto/);
+    for (const size of ['sm','md','lg']) {
+        await configure('button-size',size);
+        await preview('Success focus',`Math.abs(parseFloat(getComputedStyle(document.querySelector('.part-action-focus')).minHeight)-${{sm:38.4,md:48,lg:58.56}[size]})<.01`);
+        const lesson = await evaluate("document.querySelector('#component-css').textContent");
+        const tailwind = await evaluate("document.querySelector('#component-tailwind').textContent");
+        const markup = tailwind.match(/<button[\s\S]*?<\/button>/)[0];
+        const compiler = await compile(tailwind,{base:resolve('.'),onDependency(){}});
+        const classes = [...markup.matchAll(/class="([^"]+)"/g)].flatMap(match=>match[1].split(' '));
+        const compiled = compiler.build(classes);
+        for (const [format,css,html] of [
+            ['CSS',lesson,markup.replace(/class="[^"]+"/,'class="ds-button--success"')],
+            ['Tailwind',compiled,markup]
+        ]) {
+            const parity = await preview('Success focus',`(async () => {
+                const properties=['paddingTop','paddingLeft','borderRadius','minHeight','fontSize','fontFamily','lineHeight','letterSpacing','gap'];
+                const values=element=>Object.fromEntries(properties.map(key=>[key,getComputedStyle(element)[key]]));
+                const expected=values(document.querySelector('.part-action-focus'));
+                const frame=document.createElement('iframe');
+                const loaded=new Promise(resolve=>frame.onload=resolve);
+                frame.srcdoc=${JSON.stringify('<!doctype html><style>'+css+'</style>'+html)};
+                document.body.append(frame);await loaded;
+                const actual=values(frame.contentDocument.querySelector('button'));
+                frame.remove();return {expected,actual};
+            })()`);
+            assert.deepEqual(parity.actual,parity.expected,`${format} lesson matches ${size} preview geometry and font settings`);
+        }
+    }
+    await configure('button-size','md');
     assert.equal(await evaluate("document.querySelector('#component-title').textContent"),'Success button · focus');
     await evaluate("document.querySelector('#components-section').scrollIntoView({block:'start'})");
     await writeFile('.checks/configuration-buttons.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
@@ -448,9 +477,38 @@ try {
     assert.equal(await preview('Surface',"document.querySelectorAll('img[data-studio-asset]').length===1 && !!document.querySelector('[data-studio-asset=heart]') && !document.querySelector('.part-header')"),true);
     const assetRequest=await insertion();assert.equal(assetRequest.exampleKind,'asset');assert.equal(assetRequest.assetKey,'heart');
     await acknowledge();
+    for (const key of ['weekend-kit','site-concept','heart']) {
+        await configure('asset-choice',key);
+        const asset=await preview('Surface',`(() => {
+            const image=document.querySelector('[data-studio-asset=${key}]');
+            if(!image)return false;
+            const card=document.querySelector('.part-card');
+            return {count:document.querySelectorAll('[data-studio-asset]').length,
+                fits:image.getBoundingClientRect().width<=card.getBoundingClientRect().width,
+                font:getComputedStyle(document.querySelector('.part-asset-caption')).fontFamily,
+                site:!!document.querySelector('[data-site-screen]')};
+        })()`);
+        assert.equal(asset.count,1);assert.equal(asset.fits,true);assert.match(asset.font,/Roboto/);assert.equal(asset.site,false);
+    }
     await configure('header-brand','NORTH / STUDIO');await configure('header-tagline','Made for everyday.');await configure('header-showBag',false);await configure('header-breakpoint',600);
     assert.equal(await preview('Header background',"document.querySelector('.part-store').textContent==='NORTH / STUDIO' && !document.querySelector('.part-header-bag') && !document.querySelector('.part-main')"),true);
     const headerRequest=await insertion();assert.equal(headerRequest.exampleKind,'header');assert.equal(headerRequest.configuration.header.brand,'NORTH / STUDIO');assert.equal(headerRequest.configuration.header.showBag,false);
+    const directHeader=await preview('Header background',`(() => {
+        const card=document.querySelector('.part-card'),menu=document.querySelector('.part-header-menu'),nav=document.querySelector('.part-site-nav');
+        card.style.inlineSize='320px';
+        const narrow=getComputedStyle(menu).display!=='none' && getComputedStyle(nav).display==='none';
+        menu.click();
+        const opened=menu.getAttribute('aria-expanded')==='true' && getComputedStyle(nav).display==='grid';
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+        const closed=menu.getAttribute('aria-expanded')==='false';
+        card.style.inlineSize='900px';
+        const wide=getComputedStyle(menu).display==='none' && getComputedStyle(nav).display==='grid';
+        const width=document.querySelector('.part-header').getBoundingClientRect().width;
+        const fills=width>390 && Math.abs(width-card.clientWidth)<1;
+        card.style.removeProperty('inline-size');
+        return {narrow,opened,closed,wide,fills};
+    })()`);
+    assert.deepEqual(directHeader,{narrow:true,opened:true,closed:true,wide:true,fills:true});
     await acknowledge();
     await configure('button-radius',999);
     assert.equal(await evaluate("document.querySelector('#insert-component').disabled && document.querySelector('#status').dataset.error==='true'"),true);
@@ -500,6 +558,63 @@ try {
     assert.match(await preview('Text',"getComputedStyle(document.querySelector('h2')).fontFamily"),/DM Serif Display.*Georgia/);
     await preview('Text',"document.fonts.ready.then(()=>true)");
     await writeFile('.checks/configuration-dm-fonts.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    for(const [id,value] of [['foundation-fontFamily','Inter'],['foundation-headingFamily','inherit'],['foundation-fontSize',12],['foundation-typeRatio',1.2],['foundation-readingMeasure',45]])await configure(id,value);
+    await selectRole('Text');
+    const reading=await preview('Text',`(async () => {
+        await document.fonts.ready;
+        const paragraph=document.querySelector('[data-text-role="Text"]'),style=getComputedStyle(paragraph);
+        const zero=document.createElement('span');zero.textContent='0';
+        Object.assign(zero.style,{fontFamily:style.fontFamily,fontSize:style.fontSize,fontWeight:style.fontWeight,letterSpacing:'0',position:'absolute'});
+        document.body.append(zero);const expected=zero.getBoundingClientRect().width*45;zero.remove();
+        return {measure:parseFloat(style.maxInlineSize),expected};
+    })()`);
+    assert.ok(Math.abs(reading.measure-reading.expected)<1,'CSS reading measure uses the selected font zero glyph');
+    await selectRole('Surface');
+    const responsiveType=await preview('Surface',`({size:parseFloat(getComputedStyle(document.querySelector('.part-heading')).fontSize),viewport:innerWidth,weight:getComputedStyle(document.querySelector('.part-action')).fontWeight})`);
+    assert.ok(Math.abs(responsiveType.size-Math.max(30*12/14,Math.min(38*12/14,responsiveType.viewport*.08)))<.01);
+    assert.equal(responsiveType.weight,'700');
+    await configure('foundation-fontFamily','DM Serif Text');
+    assert.equal(await preview('Surface',"getComputedStyle(document.querySelector('.part-action')).fontWeight"),'400');
+    await configure('foundation-fontFamily','Inter');
+    for (const [name,label,target] of [['Surface','Card surface','order'],['Primary action','Main action','action'],['Heading','Section heading','heading'],['Header background','Page header','header']]) {
+        await acknowledge();await selectRole(name);
+        await evaluate(`(() => {const input=document.querySelector('.semantic-card[data-selected=true] input');
+            input.value=${JSON.stringify(label)};input.dispatchEvent(new Event('input'));})()`);
+        const identity=await preview(name,`(() => {const part=document.querySelector('.part-${target}');
+            return {token:part.dataset.previewToken,label:part.dataset.previewLabel};})()`);
+        const token='color.semantic.'+name.toLowerCase().replaceAll(' ','-');
+        assert.deepEqual(identity,{token,label});
+        assert.equal(await evaluate("document.querySelector('#component-title').textContent"),label);
+        const request=await insertion();
+        assert.equal(request.roleToken,token);
+        const role=request.palette.semantics.find(role=>role.id===token);
+        assert.equal(role.name,name);assert.equal(role.displayName,label);
+        await acknowledge();
+        if(name==='Header background') {
+            await evaluate("document.querySelector('#preview-header').click()");
+            assert.equal(await preview(name,"!!document.querySelector('.part-header') && !document.querySelector('.part-main')"),true);
+        }
+        await evaluate(`(() => {const input=[...document.querySelectorAll('.semantic-heading input')].find(input=>input.value===${JSON.stringify(label)});
+            input.value=${JSON.stringify(name)};input.dispatchEvent(new Event('input'));})()`);
+    }
+    await evaluate("document.querySelector('#add-semantic').click()");
+    for(const mode of ['Light','Dark']) {
+        await evaluate(`document.querySelector('#edit-theme').value=${JSON.stringify(mode)};document.querySelector('#edit-theme').dispatchEvent(new Event('change'))`);
+        await evaluate(`(() => {const card=[...document.querySelectorAll('.semantic-card')].find(card=>card.querySelector('input').value==='Role 1');
+            const select=card.querySelector('select');select.value='color.brand-1.500';select.dispatchEvent(new Event('change'));})()`);
+    }
+    await evaluate("(() => {const input=document.querySelector('.semantic-card[data-selected=true] input');input.value='Personal highlight';input.dispatchEvent(new Event('input'));})()");
+    await preview('Role 1',"document.querySelector('.part-card').dataset.activeRole==='Role 1'");
+    assert.equal(await evaluate("document.querySelector('#component-title').textContent"),'Personal highlight');
+    const customRequest=await insertion();assert.equal(customRequest.roleToken,'color.semantic.role-1');
+    await acknowledge();
+    await evaluate("document.querySelector('.semantic-card[data-selected=true] button[aria-label=\"Remove semantic role\"]').click()");
+    await preview('Background',"!!document.querySelector('.part-header')");
+    assert.equal(await evaluate("document.querySelectorAll('.semantic-card').length"),254);
+    await evaluate("(() => {const input=document.querySelector('#create-variables');input.checked=false;input.dispatchEvent(new Event('change'));})()");
+    const projectRequest=await insertion();assert.equal(projectRequest.createVariables,false);
+    await acknowledge();
+    await evaluate("(() => {const input=document.querySelector('#create-variables');input.checked=true;input.dispatchEvent(new Event('change'));})()");
     await send('Emulation.setDeviceMetricsOverride',{width:320,height:820,deviceScaleFactor:1,mobile:false});
     assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
     assert.deepEqual(exceptions, [], 'No browser script exceptions');

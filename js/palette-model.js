@@ -2,6 +2,7 @@ import { RampGenerator } from "./ramp-generator.js";
 import { MAX_BRAND_COLORS } from "./limits.js";
 import { MAX_SEMANTIC_ROLES, orderSemanticRoles, isAdvancedRole } from "./semantic-roles.js";
 import { SITE_SOURCES, keyOf } from "./theme-defaults.js";
+import { semanticIdentity } from "./role-identity.js";
 
 function namedColor(value, kind) {
     if (!value || typeof value.name !== "string" || !value.name.trim() || value.name.trim().length > 40) {
@@ -52,7 +53,7 @@ export function resolvePalette({ name, brands, anchors, sources }, assignments =
         if (!darkSource) throw new Error(`Select a Dark shade for ${role.name}.`);
         const named = namedColor({ name: role.name, hex: source.hex }, "semantic role");
         const group = typeof role.group === "string" && role.group.trim() ? role.group.trim().slice(0, 40) : "Custom";
-        return { ...named, group, advanced: role.advanced === true || isAdvancedRole({ name: named.name, group }), token: `color.semantic.${named.key}`, source: source.token,
+        return { ...named, ...semanticIdentity({...role,name:named.name}), group, advanced: role.advanced === true || isAdvancedRole({ name: named.name, group }), token: `color.semantic.${named.key}`, source: source.token,
             sourceLight: source.token, sourceDark: darkSource.token, hexDark: darkSource.hex };
     }));
     if (new Set(semantics.map(role => role.key)).size !== semantics.length) {

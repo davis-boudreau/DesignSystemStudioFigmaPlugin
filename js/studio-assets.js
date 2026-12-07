@@ -1,3 +1,4 @@
+import { BUTTON_SIZES as ASSET_SIZES, BUTTON_VARIANTS as ASSET_VARIANTS } from "./components/button.js";
 import { referenceArtwork, referenceMenu, referenceButtonCSS } from "./reference-assets.js";
 import { websiteRoleName } from "./website-token-names.js";
 
@@ -34,8 +35,7 @@ export function imageAsset(id, key, colors, theme, decorative = false, foregroun
     }};
 }
 
-export const ASSET_VARIANTS = ["Primary", "Secondary", "Accent", "Destructive", "Success", "Warning", "Outline", "Text"];
-export const ASSET_SIZES = { sm:{padding:6.4,size:14,minHeight:38.4}, md:{padding:8,size:16,minHeight:48}, lg:{padding:9.76,size:18,minHeight:58.56} };
+export { BUTTON_VARIANTS as ASSET_VARIANTS, BUTTON_SIZES as ASSET_SIZES } from "./components/button.js";
 
 export function applyButtonAsset(part, variant, colors, theme, styles, size = "md", extra = {}) {
     const base = `${variant} action`, lower = variant.toLowerCase();
@@ -65,7 +65,7 @@ ${["hover","active","focus","selected","disabled"].map(state => {
 ${rewrite(referenceButtonCSS)}
 ${extensions}
 /* Component classes take precedence over per-node fallback paint declarations. */
-.ds-button.ds-button { display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:.5em; min-height:var(--button-min-height); padding:var(--button-pad-y) var(--button-pad-x); font-size:1rem; font-weight:var(--button-font-weight); border-radius:var(--button-radius); }
+.ds-button.ds-button { display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:var(--button-gap,.5em); min-height:var(--button-min-height); padding:var(--button-pad-y) var(--button-pad-x); font-size:1rem; font-weight:var(--button-font-weight); border-radius:var(--button-radius); }
 .ds-button.ds-button--sm { min-height:calc(var(--button-min-height)*.8); padding:calc(var(--button-pad-y)*.8) calc(var(--button-pad-x)*.8); font-size:.875rem; }
 .ds-button.ds-button--lg { min-height:calc(var(--button-min-height)*1.22); padding:calc(var(--button-pad-y)*1.22) calc(var(--button-pad-x)*1.22); font-size:1.125rem; }
 .ds-button[aria-busy="true"] { pointer-events:none; }

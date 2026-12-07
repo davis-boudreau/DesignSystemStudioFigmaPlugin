@@ -25,16 +25,7 @@
                     <h2 id="typography-title">Typography</h2>
                     <p>Set the reading rhythm for every component preview.</p>
                     <div class="settings-grid">
-                        <label class="field">Body font<select id="foundation-fontFamily"></select></label>
-                        <label class="field">Heading font<select id="foundation-headingFamily"></select></label>
-                        <label class="field">Body size (px)<input id="foundation-fontSize" type="number" min="12" max="20" step="1" value="14"></label>
-                        <label class="field">Type scale ratio<input id="foundation-typeRatio" type="number" min="1" max="1.6" step="0.001" value="1.2"></label>
-                        <label class="field">Body line height<input id="foundation-lineHeight" type="number" min="1.2" max="2" step="0.1" value="1.5"></label>
-                        <label class="field">Heading line height<input id="foundation-headingLeading" type="number" min="1" max="1.6" step="0.01" value="1.18"></label>
-                        <label class="field">Body letter spacing (em)<input id="foundation-bodyTracking" type="number" min="-0.02" max="0.1" step="0.005" value="0"></label>
-                        <label class="field">Heading letter spacing (em)<input id="foundation-headingTracking" type="number" min="-0.08" max="0.1" step="0.005" value="-0.02"></label>
-                        <label class="field">Heading weight<select id="foundation-headingWeight"><option value="400">Regular · 400</option><option value="700">Bold · 700</option></select></label>
-                        <label class="field">Reading width (characters)<input id="foundation-readingMeasure" type="number" min="45" max="90" step="1" value="65"></label>
+                        <!-- configuration:typography -->
                     </div>
                     <p id="font-weight-note" class="hint" aria-live="polite"></p>
                     <details class="font-licenses"><summary>Font licenses</summary><pre id="font-license-text"></pre></details>
@@ -55,7 +46,7 @@
                     </details>
                 </section>
                 <div class="settings-grid">
-                    <label class="field">Spacing unit (px)<input id="foundation-spacing" type="number" min="2" max="8" step="1" value="4"></label>
+                        <!-- configuration:spacing -->
                 </div>
                 <p class="hint">Spacing and typography apply to component previews and inserted examples.</p>
                 </div></details>
@@ -67,7 +58,7 @@
                         <button id="add-semantic" type="button">+ Add role</button>
                     </div>
                     <p>Give each colour a purpose in your interface.</p>
-                    <p class="hint">Open a section and click a role to preview it. Choose a shade from its dropdown; edit Light and Dark separately.</p>
+                    <p class="hint">Click a role label to preview it. Rename labels freely; their CSS tokens stay the same. Choose shades separately for Light and Dark.</p>
                     <p class="hint">Typical roles are included in Figma. Add advanced roles when you need more states.</p>
                     <div id="semantic-list" class="color-list"></div>
                 </section>
@@ -76,13 +67,7 @@
                     <summary>Components</summary><div class="config-content">
                     <h2>Buttons</h2><p>Choose a reusable button. Colours come from its semantic action roles.</p>
                     <div class="settings-grid">
-                        <label class="field">Variant<select id="button-variant"></select></label>
-                        <label class="field">Size<select id="button-size"><option value="sm">Small</option><option value="md">Medium</option><option value="lg">Large</option></select></label>
-                        <label class="field">Radius (px)<input id="button-radius" type="number" min="0" max="32" value="8"></label>
-                        <label class="field">Horizontal padding (px)<input id="button-paddingX" type="number" min="4" max="32" value="16"></label>
-                        <label class="field">Vertical padding (px)<input id="button-paddingY" type="number" min="4" max="24" value="8"></label>
-                        <label class="field">Icon<select id="button-icon"></select></label>
-                        <label class="field">Preview state<select id="button-state"></select></label>
+                        <!-- configuration:button -->
                     </div>
                     <button id="preview-button" type="button">Preview button</button>
                     <p class="hint">Default, Hover, Active, Focus, Selected, and Disabled each use background, text, and border tokens. The preview state is a visual example.</p>
@@ -99,12 +84,7 @@
                 <details id="layouts-section" class="config-section">
                     <summary>Layouts</summary><div class="config-content">
                     <h2>Header</h2><p>Arrange your brand, navigation, menu, and shopping bag.</p>
-                    <label class="field">Brand name<input id="header-brand" type="text" maxlength="80" value="EVERYDAY / STUDIO"></label>
-                    <label class="field">Tagline<input id="header-tagline" type="text" maxlength="80" value="Fewer things. Better choices."></label>
-                    <label class="field">Inline navigation from (px)<input id="header-breakpoint" type="number" min="280" max="1200" value="350"></label>
-                    <label class="checkbox"><input id="header-showNavigation" type="checkbox" checked>Show navigation</label>
-                    <label class="checkbox"><input id="header-showMenu" type="checkbox" checked>Collapse navigation on small screens</label>
-                    <label class="checkbox"><input id="header-showBag" type="checkbox" checked>Show shopping bag</label>
+                        <!-- configuration:header -->
                     <button id="preview-header" type="button">Preview header</button>
                     <p class="hint">Header background, Surface, Text, Border, Heading, Text muted, and Focus supply the colours. Browser layouts fill the preview; Figma exports stay within 390px.</p>
                     </div>

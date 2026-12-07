@@ -1,10 +1,12 @@
-import { DEFAULT_CONFIG, normalizeConfig } from "../studio-config.js";
-import { STUDIO_ASSETS, ASSET_VARIANTS } from "../studio-assets.js";
+import { CONFIGURATION_FIELDS, configurationFieldId } from "../configuration-fields.js";
+import { COMPONENTS } from "../components/index.js";
+import { normalizeConfig } from "../studio-config.js";
+import { STUDIO_ASSETS } from "../studio-assets.js";
 import { FONT_CATALOG, fontEntry, headingFont } from "../font-catalog.js";
 import { FONT_LICENSES } from "./font-data.js";
 
-export function initializeConfiguration(onChange,onSelect,onError) {
-    let current=normalizeConfig();
+export function initializeConfiguration(onChange,onSelect,onError,project) {
+    const state=project ?? {configuration:normalizeConfig(),assetKey:"weekend-kit"};
     let valid=true;
     const byId=id=>document.getElementById(id);
     const options=(id,items)=>{
@@ -32,31 +34,28 @@ export function initializeConfiguration(onChange,onSelect,onError) {
             :"17 free, open-source font families. Preview fonts are included for offline use.";
         byId("font-license-text").textContent=[...new Set([foundations.fontFamily,font.family])].map(family=>family+'\n\n'+FONT_LICENSES[family]).join('\n\n────────\n\n');
     };
-    options("button-variant",ASSET_VARIANTS.map(value=>[value,value]));
-    options("button-icon",[["none","No icon"],...Object.entries(STUDIO_ASSETS).filter(([,item])=>item.kind==="icon").map(([key,item])=>[key,item.name])]);
-    options("button-state",["default","hover","active","focus","selected","disabled"].map(value=>[value,value[0].toUpperCase()+value.slice(1)]));
     options("asset-choice",Object.entries(STUDIO_ASSETS).map(([key,item])=>[key,`${item.kind==="image"?"Image":"Icon"} · ${item.name}`]));
-    byId("asset-choice").value="weekend-kit";
-    for(const [group,values]of Object.entries(DEFAULT_CONFIG))for(const [key,value]of Object.entries(values)){
-        const control=byId(`${group==="foundations"?"foundation":group}-${key}`);
-        if(typeof value==="boolean")control.checked=value;else control.value=String(value);
-        control.addEventListener("change",()=>{
-            const candidate={};
-            for(const [section,defaults]of Object.entries(DEFAULT_CONFIG)) {
-                candidate[section]={};
-                for(const [name,initial]of Object.entries(defaults)) {
-                    const field=byId(`${section==="foundations"?"foundation":section}-${name}`);
-                    candidate[section][name]=typeof initial==="boolean"?field.checked:typeof initial==="number"?(field.value.trim()===""?NaN:Number(field.value)):field.value;
-                }
+    byId("asset-choice").value=state.assetKey;
+    for (const field of CONFIGURATION_FIELDS) {
+        const control = byId(configurationFieldId(field));
+        const initial=state.configuration[field.group][field.key];
+        if (field.type === "checkbox") control.checked = initial;
+        else control.value = String(initial);
+        control.addEventListener("change", () => {
+            const candidate = {};
+            for (const setting of CONFIGURATION_FIELDS) {
+                const input = byId(configurationFieldId(setting));
+                candidate[setting.group] ??= {};
+                candidate[setting.group][setting.key] = setting.type === "checkbox" ? input.checked
+                    : typeof setting.default === "number" ? (input.value.trim() === "" ? NaN : Number(input.value)) : input.value;
             }
-            if(group==="foundations" && ["fontFamily","headingFamily"].includes(key))updateWeights(candidate.foundations);
-            try { current=normalizeConfig(candidate);valid=true;onChange(current,group); } catch(error){valid=false;onError(error.message)}
+            if (field.group === "foundations" && ["fontFamily","headingFamily"].includes(field.key)) updateWeights(candidate.foundations);
+            try { state.configuration = normalizeConfig(candidate); valid = true; onChange(state.configuration,field.group); }
+            catch (error) { valid = false; onError(error.message); }
         });
     }
-    updateWeights(current.foundations);
-    byId("preview-button").addEventListener("click",()=>onSelect("button"));
-    byId("preview-header").addEventListener("click",()=>onSelect("header"));
-    byId("preview-asset").addEventListener("click",()=>onSelect("asset"));
-    byId("asset-choice").addEventListener("change",()=>onSelect("asset"));
-    return {get value(){return current},get valid(){return valid},get assetKey(){return byId("asset-choice").value}};
+    updateWeights(state.configuration.foundations);
+    for (const component of COMPONENTS) byId(component.previewButton).addEventListener("click",()=>onSelect(component.id));
+    byId("asset-choice").addEventListener("change",()=>{state.assetKey=byId("asset-choice").value;onSelect("asset")});
+    return {get value(){return state.configuration},get valid(){return valid},get assetKey(){return state.assetKey}};
 }

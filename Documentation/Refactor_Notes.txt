@@ -1,0 +1,6 @@
+There are five refactoring phases, plus a separate audit/fix workstream. 
+Buttons was phase 1; 
+Header and Assets is phase 2. 
+After this, three phases remain: component registration/settings, 
+project state, and preview/test cleanup. 
+I’ll make that numbering explicit in the README.

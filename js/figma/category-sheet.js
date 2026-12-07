@@ -42,7 +42,7 @@ export async function populateCategory(page, group, roles, colors, bindings) {
                 card.cornerRadius = 12;
                 card.fills = [surface];
                 const width = CARD_WIDTH - 48;
-                text(card, role.name, 18, width, foreground, "Role name");
+                text(card, role.displayName ?? role.name, 18, width, foreground, "Role name");
                 const metadata = frame(card, "Token details", "VERTICAL", width, 8);
                 text(metadata, theme === "Dark" ? role.hexDark : role.hex, 12, width, foreground, "HEX value");
                 text(metadata, role.token, 12, width, foreground, "Token name");

@@ -1,3 +1,4 @@
+import {launch,descendants,storedSource,config} from '../test-support/figma-mock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -15,12 +16,6 @@ import { FONT_CATALOG, fontEntry, fontStack } from '../js/font-catalog.js';
 import { createHash } from 'node:crypto';
 import { SEMANTIC_ROLES, MAX_SEMANTIC_ROLES, orderSemanticRoles, isAdvancedRole } from '../js/semantic-roles.js';
 import { SITE_DEFAULTS, SITE_BRANDS, SITE_BRAND_REFERENCES, SITE_SOURCES, defaultColor } from '../js/theme-defaults.js';
-
-const bundle = await readFile(new URL('../dist/code.js', import.meta.url), 'utf8');
-const config = () => ({
-    name: 'Acme', brands: [{ name: 'Primary', hex: '#3B82F6' }, { name: 'Accent', hex: '#FF00AA' }],
-    anchors: [{ name: 'Primary action', hex: '#234567' }, { name: 'Surface', hex: '#FFFFFF' }, { name: 'Error', hex: '#B42318' }]
-});
 
 test('default palette includes Neutrals and every supplied brand colour', async () => {
     const css = await readFile('samples/tokens.css', 'utf8');
@@ -339,8 +334,14 @@ test('mobile site covers all 254 roles and exports mobile layers with lossless c
         for (const layer of layers) {
             assert.ok(layer.width > 0 && layer.width <= 390, `${layer.name}: ${layer.width}`);
             if (layer.type === 'FRAME' && !layer.pluginData?.['asset-graphic'] && layer.layoutPositioning !== 'ABSOLUTE' && layer.parent.layoutMode === 'VERTICAL') {
-                assert.equal(layer.layoutAlign, 'STRETCH', layer.name);
-                assert.equal(layer.width, layer.parent.width - (layer.parent.paddingLeft ?? 0) - (layer.parent.paddingRight ?? 0), layer.name);
+                const part=parts.find(part=>`Component / ${part.id}`===layer.name);
+                if(part?.nativeLayout.sizing==='fixed') {
+                    assert.equal(layer.layoutAlign,'INHERIT',layer.name);
+                    assert.equal(layer.width,part.nativeLayout.width,layer.name);
+                } else {
+                    assert.equal(layer.layoutAlign, 'STRETCH', layer.name);
+                    assert.equal(layer.width, layer.parent.width - (layer.parent.paddingLeft ?? 0) - (layer.parent.paddingRight ?? 0), layer.name);
+                }
             }
         }
         const readSource = key => {
@@ -410,6 +411,29 @@ test('configured buttons use semantic state tokens, geometry, icons and typograp
     }
 });
 
+test('native button sizes retain configured geometry, icon spacing and body typography', async () => {
+    const input={name:'Button sizes',brands:SITE_BRANDS.map(([name,hex])=>({name,hex})),semantics:SITE_DEFAULTS};
+    const role=buildPalette(input).semantics.find(role=>role.name==='Primary action');
+    for (const [size,factor,minimum,fontSize] of [['sm',.8,38.4,16],['lg',1.22,58.56,144/7]]) {
+        const configuration=normalizeConfig({foundations:{fontSize:16,spacing:6,lineHeight:1.6,bodyTracking:.025},
+            button:{size,radius:16,paddingX:24,paddingY:10,icon:'check'}});
+        const app=launch();
+        await app.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:role.token,theme:'Light',exampleKind:'button',configuration,createVariables:false});
+        assert.equal(app.messages.at(-1).type,'success');
+        const root=app.page.children[0],button=descendants(root).find(layer=>layer.name==='Component / action');
+        assert.equal(root.width,390);
+        assert.equal(button.paddingLeft,24*factor);
+        assert.equal(button.paddingTop,10*factor);
+        assert.equal(button.minHeight,minimum);
+        assert.equal(button.cornerRadius,16);
+        assert.equal(button.itemSpacing,12);
+        const label=descendants(button).find(layer=>layer.type==='TEXT');
+        assert.equal(label.fontSize,fontSize);
+        assert.equal(label.lineHeight.value,160);
+        assert.equal(label.letterSpacing.value,2.5);
+    }
+});
+
 test('header and asset configuration export independently of the mini site', async () => {
     const input={name:'Layouts',brands:SITE_BRANDS.map(([name,hex])=>({name,hex})),semantics:SITE_DEFAULTS};
     const configuration=normalizeConfig({foundations:{spacing:6},header:{brand:'NORTH / STUDIO',tagline:'Made for everyday.',showBag:false,showMenu:false,showNavigation:false}});
@@ -444,6 +468,74 @@ test('invalid component configuration and asset selections fail before document 
         assert.equal(app.variables.length,0);
         assert.equal(app.page.children.length,0);
     }
+});
+
+test('direct Header and Asset exports preserve native sizing, responsive controls and source metadata', async () => {
+    const input={name:'Direct examples',brands:SITE_BRANDS.map(([name,hex])=>({name,hex})),semantics:SITE_DEFAULTS};
+    for (const breakpoint of [350,600]) {
+        const configuration=normalizeConfig({foundations:{spacing:6,fontFamily:'Roboto',fontSize:16},header:{breakpoint}});
+        const app=launch();
+        await app.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:'color.semantic.header-background',theme:'Dark',exampleKind:'header',configuration,createVariables:true});
+        assert.equal(app.messages.at(-1).type,'success');
+        const root=app.page.children[0],layers=descendants(root);
+        assert.equal(root.width,390);
+        assert.equal(layers.some(layer=>layer.name==='Component / header-menu'),breakpoint>390);
+        assert.ok(!layers.some(layer=>/^Component \/ (main|footer|screen-)/.test(layer.name)));
+        const header=layers.find(layer=>layer.name==='Component / header');
+        assert.equal(header.paddingLeft,24);
+        const variable=app.variables.find(variable=>variable.name==='color/semantic/header-background');
+        assert.equal(header.fills[0].boundVariables.color.id,variable.id);
+        assert.match(root.pluginData['component-html'],/EVERYDAY \/ STUDIO/);
+        assert.equal(JSON.parse(root.pluginData['component-recipe']).kind,'header');
+    }
+    for (const assetKey of ['heart','weekend-kit']) {
+        const configuration=normalizeConfig({foundations:{spacing:6,fontFamily:'Roboto',fontSize:16,readingMeasure:55}});
+        const app=launch();
+        await app.figma.ui.onmessage({type:'insert-component',palette:input,roleToken:'color.semantic.surface',theme:'Light',exampleKind:'asset',assetKey,configuration,createVariables:false});
+        assert.equal(app.messages.at(-1).type,'success');
+        const root=app.page.children[0],layers=descendants(root),card=layers.find(layer=>layer.name==='Component / card');
+        assert.equal(root.width,390);
+        assert.equal(card.paddingLeft,24);
+        assert.equal(card.itemSpacing,18);
+        assert.ok(layers.some(layer=>layer.pluginData?.['asset-graphic']===assetKey));
+        assert.ok(!layers.some(layer=>layer.name==='Component / header'));
+        const caption=layers.find(layer=>layer.name==='asset-caption / Text');
+        assert.equal(caption.fontName.family,'Roboto');
+        assert.equal(caption.fontSize,16);
+        assert.equal(JSON.parse(root.pluginData['component-recipe']).assetKey,assetKey);
+        assert.match(root.pluginData['component-selected-css'],/--surface/);
+    }
+});
+
+test('renamed display labels reuse native semantic variables and preserve role identity metadata', async () => {
+    const input={name:'Stable roles',brands:SITE_BRANDS.map(([name,hex])=>({name,hex})),semantics:SITE_DEFAULTS.map(role=>({...role}))};
+    const app=launch();
+    const request=()=>({type:'insert-component',palette:input,roleToken:'color.semantic.surface',theme:'Light',createVariables:true});
+    await app.figma.ui.onmessage(request());
+    assert.equal(app.messages.at(-1).type,'success');
+    const variable=app.variables.find(variable=>variable.name==='color/semantic/surface');
+    const count=app.variables.length,identity=variable.id;
+    const surface=input.semantics.find(role=>role.name==='Surface');
+    surface.id='color.semantic.surface';surface.displayName='Card surface';
+    await app.figma.ui.onmessage(request());
+    assert.equal(app.messages.at(-1).type,'success');
+    assert.equal(app.variables.length,count);
+    assert.equal(app.variables.find(variable=>variable.name==='color/semantic/surface').id,identity);
+    assert.ok(!app.variables.some(variable=>variable.name==='color/semantic/card-surface'));
+    const root=app.page.children.at(-1),metadata=JSON.parse(root.pluginData['component-recipe']);
+    assert.equal(metadata.roleId,'color.semantic.surface');
+    assert.equal(metadata.roleToken,'color.semantic.surface');
+    assert.equal(metadata.displayName,'Card surface');
+    assert.equal(metadata.projectVersion,1);
+    const order=descendants(root).find(layer=>layer.name==='Component / order');
+    assert.equal(order.fills[0].boundVariables.color.id,identity);
+    assert.ok(descendants(root).some(layer=>layer.characters==='Active: Card surface'));
+    const outputCount=app.page.children.length;
+    surface.name='Card surface';
+    await app.figma.ui.onmessage(request());
+    assert.equal(app.messages.at(-1).type,'error');
+    assert.equal(app.variables.length,count);
+    assert.equal(app.page.children.length,outputCount);
 });
 
 test('shared typography reaches every category, ramp CSS, and native heading/body text', async () => {
@@ -640,147 +732,6 @@ test('every category can insert its contextual recipe without variables', async 
     assert.equal(app.page.children.length, 15);
     assert.equal(app.collections.length, 0);
 });
-
-function launch({ fontError = false, missingFont = null, textError = false, reactionError = false, modeLimit = Infinity, modeError = null } = {}) {
-    const collections = [], variables = [], messages = [], loadedFonts = [];
-    let nextId = 0;
-    function node(type) {
-        const value = {
-            id: `node-${nextId++}`, type, children: [], width: 100, height: 100, x: 0, y: 0,
-            appendChild(child) {
-                if (this.type === 'PAGE') assert.ok(this.loaded, 'destination page must be loaded');
-                if (child.parent) child.parent.children.splice(child.parent.children.indexOf(child), 1);
-                child.parent = this;
-                this.children.push(child);
-            },
-            resize(width, height) { this.width = width; this.height = height; },
-            async setReactionsAsync(reactions) {
-                if (reactionError) throw new Error('Prototype creation failed');
-                this.reactions = reactions;
-            },
-            createInstance() {
-                function clone(original) {
-                    const copy = node(original.type === 'COMPONENT' ? 'INSTANCE' : original.type);
-                    for (const [key, value] of Object.entries(original)) {
-                        if (!['id', 'type', 'children', 'parent'].includes(key) && typeof value !== 'function') copy[key] = value;
-                    }
-                    for (const child of original.children) copy.appendChild(clone(child));
-                    return copy;
-                }
-                const instance = clone(this);
-                figma.currentPage.appendChild(instance);
-                return instance;
-            },
-            setPluginData(key, value) {
-                assert.ok(Buffer.byteLength(key + value, 'utf8') < 99000, 'Figma plugin data entry must stay below 100 kB');
-                this.pluginData = { ...this.pluginData, [key]: value };
-            },
-            setExplicitVariableModeForCollection(collection, id) { this.explicitMode = [collection.id, id]; },
-            remove() {
-                if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1);
-                this.removed = true;
-            }
-        };
-        return value;
-    }
-    const page = node('PAGE');
-    page.loaded = true;
-    page.loadAsync = async () => { page.loaded = true; };
-    page.selection = [];
-    const document = node('DOCUMENT');
-    document.appendChild(page);
-    const figma = {
-        currentPage: page,
-        root: document,
-        createPage() {
-            const value = node('PAGE');
-            value.selection = [];
-            value.loadAsync = async () => { value.loaded = true; };
-            document.appendChild(value);
-            return value;
-        },
-        async setCurrentPageAsync() { assert.fail('generation must not navigate the editor'); },
-        showUI(html, options) { assert.equal(html, '<html></html>'); assert.equal(options.themeColors, true); },
-        notify() {},
-        ui: { postMessage(message) { messages.push(message); } },
-        viewport: { center: { x: 0, y: 0 }, scrollAndZoomIntoView(nodes) { this.focus = nodes; } },
-        async listAvailableFontsAsync() { return FONT_CATALOG.filter(font=>font.family!==missingFont).flatMap(font=>font.weights.map(weight=>({fontName:{family:font.family,style:weight===700?'Bold':'Regular'}}))); },
-        async loadFontAsync(font) {
-            if (fontError) throw new Error('Font unavailable');
-            loadedFonts.push(font);
-        },
-        createFrame() { const value = node('FRAME'); this.currentPage.appendChild(value); return value; },
-        createNodeFromSvg(svg) {
-            assert.match(svg, /^<svg/);
-            const value = node('FRAME');
-            value.svg = svg;
-            value.width = Number(svg.match(/width="(\d+)"/)[1]);
-            value.height = Number(svg.match(/height="(\d+)"/)[1]);
-            value.rescale = factor => { value.width *= factor; value.height *= factor; };
-            this.currentPage.appendChild(value);
-            return value;
-        },
-        createComponent() { const value = node('COMPONENT'); this.currentPage.appendChild(value); return value; },
-        combineAsVariants(components, parent) {
-            const set = node('COMPONENT_SET'); parent.appendChild(set);
-            for (const component of components) set.appendChild(component);
-            return set;
-        },
-        createRectangle() { const value = node('RECTANGLE'); this.currentPage.appendChild(value); return value; },
-        createText() {
-            assert.ok(loadedFonts.some(font => fontEntry(font.family) && font.style === 'Regular'), 'font must load before text creation');
-            if (textError) throw new Error('Text creation failed');
-            const value = node('TEXT'); this.currentPage.appendChild(value); return value;
-        },
-        variables: {
-            async getLocalVariableCollectionsAsync() { return collections; },
-            async getLocalVariablesAsync() { return variables; },
-            createVariableCollection(name) {
-                const collection = {
-                    id: `collection-${collections.length}`, name,
-                    defaultModeId: 'light', modes: [{ modeId: 'light', name: 'Mode 1' }],
-                    renameMode(id, name) { this.modes.find(mode => mode.modeId === id).name = name; },
-                    addMode(name) {
-                        if (modeError) throw new Error(modeError);
-                        if (this.modes.length >= modeLimit) throw new Error(`in addMode: Limited to ${modeLimit} modes only`);
-                        const id = name.toLowerCase(); this.modes.push({ modeId: id, name }); return id;
-                    }
-                };
-                collections.push(collection);
-                return collection;
-            },
-            createVariable(name, collection, resolvedType) {
-                if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/i.test(name)) throw new Error('in createVariable: invalid variable name');
-                const variable = {
-                    id: `variable-${variables.length}`, name, resolvedType,
-                    variableCollectionId: collection.id, valuesByMode: {},
-                    setValueForMode(id, value) {
-                        assert.ok(collection.modes.some(mode => mode.modeId === id));
-                        this.valuesByMode[id] = value;
-                    }
-                };
-                variables.push(variable);
-                return variable;
-            },
-            createVariableAlias(variable) { return { type: 'VARIABLE_ALIAS', id: variable.id }; },
-            setBoundVariableForPaint(paint, field, variable) {
-                assert.equal(field, 'color');
-                return { ...paint, boundVariables: { color: { type: 'VARIABLE_ALIAS', id: variable.id } } };
-            }
-        }
-    };
-    vm.runInNewContext(bundle, { figma, __html__: '<html></html>', console });
-    const send = (palette = config(), createVariables = true) => figma.ui.onmessage({ type: 'create-palette', palette, createVariables });
-    return { figma, page, document, collections, variables, messages, send };
-}
-
-function descendants(node) { return node.children.flatMap(child => [child, ...descendants(child)]); }
-function storedSource(node, key) {
-    const value = node.pluginData[key];
-    if (!value.startsWith('{')) return value;
-    const manifest = JSON.parse(value);
-    return Array.from({length:manifest.chunks}, (_, index) => node.pluginData[manifest.prefix + index]).join('');
-}
 
 test('creates native frames, editable text, and swatches bound to brand and UI-role variables', async () => {
     const app = launch();

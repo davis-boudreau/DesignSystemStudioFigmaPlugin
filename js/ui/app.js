@@ -1,6 +1,8 @@
+import { createProject, projectPalette, createViewState, addProjectBrand, addProjectRole, selectProjectRole, selectProjectBrand, reconcileSelection } from "../project-model.js";
+import { roleLabel } from "../role-identity.js";
 import { buildFoundation, buildGenerationPalette, resolvePalette } from "../palette-model.js";
-import { MAX_SEMANTIC_ROLES, isAdvancedRole } from "../semantic-roles.js";
-import { SITE_BRANDS, SITE_BRAND_REFERENCES, SITE_DEFAULTS, THEMES } from "../theme-defaults.js";
+import { MAX_SEMANTIC_ROLES } from "../semantic-roles.js";
+import { SITE_BRANDS, SITE_BRAND_REFERENCES, THEMES } from "../theme-defaults.js";
 import { sampleContext } from "../sample-spec.js";
 import { componentRecipe as createRecipe, componentDocument } from "../component-recipes.js";
 import mobileSiteCSS from "../../samples/mobile-site.css";
@@ -8,10 +10,12 @@ import { MAX_BRAND_COLORS } from "../limits.js";
 import { sectionGuide } from "./section-guide.js";
 import { brandRampSnippet } from "../ramp-preview.js";
 import { initializeConfiguration } from "./configuration.js";
-import { buttonStates } from "../button-states.js";
-import { STUDIO_ASSETS } from "../studio-assets.js";
+import { getComponent, componentForSettings } from "../components/index.js";
 import { previewFontCSS } from "./font-preview.js";
 
+const project = createProject();
+const view = createViewState();
+// Rows retain DOM references; their model records own editable palette values.
 const brands = [], roles = [];
 const roleGroups = new Map();
 let busy = false;
@@ -19,15 +23,12 @@ let theme = "Light";
 let previewState = null;
 let foundation;
 let foundationKey;
-let selectedRow;
-let selectedBrandRow;
-let sitePreview = true;
 let configurationPanel;
-let configurationKind = null;
+const selectedComponentKind = () => view.selection.type === "role" ? getComponent(view.selection.exampleKind)?.id : undefined;
 let previewRevision=0;
 const byId = id => document.getElementById(id);
 const componentRecipe = (palette, role, theme, site = false) => createRecipe(palette,role,theme,{site,siteCSS:mobileSiteCSS,
-    configuration:configurationPanel?.value,kind:configurationKind,assetKey:configurationPanel?.assetKey});
+    configuration:configurationPanel?.value,kind:selectedComponentKind(),assetKey:configurationPanel?.assetKey});
 
 function setStatus(message, error = false) {
     byId("status").textContent = message;
@@ -66,20 +67,17 @@ function removeButton(label, action) {
 }
 
 function foundationInput() {
-    return {
-        name: byId("palette-name").value,
-        brands: brands.map(row => ({ name: row.name.value, hex: row.hex.value }))
-    };
+    const {semantics,includeAdvancedGroups,...input} = projectPalette(project);
+    return input;
 }
 
 function roleAssignments() {
-    return roles.map(row => ({
-        name: row.name.value,
-        sourceLight: row.sources.Light,
-        sourceDark: row.sources.Dark,
-        group: row.group,
-        advanced: row.advanced
-    }));
+    return projectPalette(project).semantics;
+}
+
+function selectRoleForEdit(row) {
+    const kind=view.selection.roleId===row.model.id ? view.selection.exampleKind : undefined;
+    selectProjectRole(project,view,row.model.id,kind);
 }
 
 function renderBrandReferences() {
@@ -99,7 +97,7 @@ function refresh() {
     byId("brand-count").textContent = `(${brands.length}/${MAX_BRAND_COLORS})`;
     byId("add-brand").disabled = brands.length >= MAX_BRAND_COLORS;
     for (const row of roles) {
-        const included = !row.advanced || roleGroups.get(row.group).includeAdvanced.checked;
+        const included = !row.advanced || project.palette.includeAdvancedGroups.includes(row.group);
         row.name.required = included;
         row.select.required = included;
     }
@@ -125,9 +123,10 @@ function refresh() {
             row.key = key;
         });
         const { sources } = foundation;
-        if (!brands.includes(selectedBrandRow)) selectedBrandRow = null;
+        reconcileSelection(project,view);
+        const selectedBrandRow = brands.find(row=>row.model.id===view.selection.brandId);
+        const selectedRow = roles.find(row=>row.model.id===view.selection.roleId);
         for (const row of brands) row.container.dataset.selected = String(row === selectedBrandRow);
-        if (!roles.includes(selectedRow)) selectedRow = roles[0];
         for (const row of roles) {
             if (row.optionBrands !== foundation.brands || row.optionTheme !== theme) {
                 renderShadeOptions(row, foundation, theme);
@@ -140,7 +139,7 @@ function refresh() {
             row.hex.textContent = selected ? selected.hex : "Select a shade";
             row.shadeSummary.textContent = `Colour ramp and steps · ${selected ? selected.hex : "Choose a shade"}`;
             row.container.dataset.selected = String(!selectedBrandRow && row === selectedRow);
-            row.chip.setAttribute("aria-label", selected ? `${row.name.value}: ${selected.hex}` : "Unassigned color");
+            row.chip.setAttribute("aria-label", selected ? `${row.model.displayName}: ${selected.hex}` : "Unassigned color");
             if (row.shades.open) renderRoleRamps(row);
         }
         if (selectedBrandRow) {
@@ -148,11 +147,11 @@ function refresh() {
             previewState = { kind: "ramp", brand, theme };
         } else {
             const complete = resolvePalette(foundation, roleAssignments());
-            const role = complete.semantics.find(role => role.name === selectedRow?.name.value.trim());
-            previewState = role ? { kind: "component", exampleKind: configurationKind ?? (sitePreview ? "site" : "component"), palette: complete, role, theme } : null;
+            const role = complete.semantics.find(role => role.id === selectedRow?.model.id);
+            previewState = role ? { kind: "component", exampleKind: view.selection.exampleKind, palette: complete, role, theme } : null;
         }
         renderComponentPreview();
-        const selected = roles.filter(row => !row.advanced || roleGroups.get(row.group).includeAdvanced.checked).length;
+        const selected = roles.filter(row => !row.advanced || project.palette.includeAdvancedGroups.includes(row.group)).length;
         if (!busy) setStatus(`${foundation.brands.length} ramps · ${selected} of ${roles.length} roles selected for Figma`);
     } catch (error) {
         previewState = null;
@@ -201,7 +200,7 @@ function renderRoleRamps(row) {
                 button.style.color = token.oklch.L > .65 ? "#101828" : "#FFFFFF";
                 button.title = `${brand.name} / ${token.step} · ${token.hex}`;
                 button.setAttribute("aria-label", button.title);
-                button.addEventListener("click", () => { selectedBrandRow = null; selectedRow = row; row.sources[theme] = token.token; refresh(); });
+                button.addEventListener("click", () => { selectRoleForEdit(row); row.sources[theme] = token.token; refresh(); });
                 steps.appendChild(button);
                 row.rampButtons.push({ button, token: token.token });
             }
@@ -212,8 +211,9 @@ function renderRoleRamps(row) {
     for (const { button, token } of row.rampButtons) button.setAttribute("aria-pressed", String(token === row.sources[theme]));
 }
 
-function addBrand(name, hex, update = true) {
+function addBrand(name, hex, update = true, model) {
     if (brands.length >= MAX_BRAND_COLORS) return setStatus(`Use up to ${MAX_BRAND_COLORS} brand colors.`, true);
+    model ??= addProjectBrand(project,name,hex);
     const container = element("div", "brand-card");
     const controls = element("div", "color-row");
     const picker = input("color", hex, "Brand color picker");
@@ -226,18 +226,20 @@ function addBrand(name, hex, update = true) {
     hexInput.pattern = "#[0-9A-Fa-f]{6}";
     hexInput.required = true;
     for (const control of [nameInput, hexInput]) control.addEventListener("invalid", () => { byId("brand-group").open = true; });
-    const row = { container, name: nameInput, hex: hexInput };
-    const selectBrand = () => { selectedBrandRow = row; refresh(); };
+    const row = { model, container, name: nameInput, hex: hexInput };
+    const selectBrand = () => { selectProjectBrand(project,view,model.id); refresh(); };
     nameInput.addEventListener("focus", selectBrand);
     nameInput.addEventListener("click", selectBrand);
-    picker.addEventListener("input", () => { selectedBrandRow = row; hexInput.value = picker.value.toUpperCase(); refresh(); });
+    picker.addEventListener("input", () => { selectProjectBrand(project,view,model.id); model.hex = hexInput.value = picker.value.toUpperCase(); refresh(); });
     hexInput.addEventListener("input", () => {
         if (/^#[0-9a-f]{6}$/i.test(hexInput.value)) picker.value = hexInput.value;
-        selectedBrandRow = row;
+        model.hex = hexInput.value;
+        selectProjectBrand(project,view,model.id);
         refresh();
     });
-    nameInput.addEventListener("input", refresh);
+    nameInput.addEventListener("input", () => { model.name=nameInput.value; refresh(); });
     controls.append(picker, nameInput, hexInput, removeButton("Remove brand color", () => {
+        project.palette.brands.splice(project.palette.brands.indexOf(model),1);
         brands.splice(brands.indexOf(row), 1);
         container.remove();
         refresh();
@@ -251,8 +253,9 @@ function addBrand(name, hex, update = true) {
     }
 }
 
-function addRole(name, source = "", group = "Custom", update = true, darkSource = source) {
+function addRole(name, source = "", group = "Custom", update = true, darkSource = source, model) {
     if (roles.length >= MAX_SEMANTIC_ROLES) return setStatus(`Use up to ${MAX_SEMANTIC_ROLES} semantic roles.`, true);
+    model ??= addProjectRole(project,name,source,group,darkSource);
     if (!roleGroups.has(group)) {
         const details = element("details", "role-group");
         const summary = element("summary", "", group);
@@ -262,8 +265,12 @@ function addRole(name, source = "", group = "Custom", update = true, darkSource 
         const advancedSummary = element("summary", "", "Advanced roles");
         const advancedList = element("div", "color-list");
         const includeAdvanced = input("checkbox", "", `Include advanced roles for ${group}`);
-        includeAdvanced.checked = false;
-        includeAdvanced.addEventListener("change", refresh);
+        includeAdvanced.checked = project.palette.includeAdvancedGroups.includes(group);
+        includeAdvanced.addEventListener("change", () => {
+            const included=new Set(project.palette.includeAdvancedGroups);
+            if(includeAdvanced.checked)included.add(group);else included.delete(group);
+            project.palette.includeAdvancedGroups=[...included];refresh();
+        });
         const includeLabel = element("label", "checkbox advanced-generation");
         includeLabel.append(includeAdvanced, element("span", "", "Include advanced roles in Figma output"));
         advanced.open = false;
@@ -274,7 +281,8 @@ function addRole(name, source = "", group = "Custom", update = true, darkSource 
     }
     const container = element("div", "semantic-card");
     const controls = element("div", "semantic-heading");
-    const nameInput = input("text", name, "Semantic role name");
+    const nameInput = input("text", model.displayName, "Semantic role label");
+    nameInput.title = "Display label; stable token: " + model.id;
     nameInput.maxLength = 40;
     nameInput.required = true;
     const chip = element("span", "semantic-chip");
@@ -286,9 +294,9 @@ function addRole(name, source = "", group = "Custom", update = true, darkSource 
     const shadeSummary = element("summary", "", "Colour ramp and steps");
     const rampList = element("div", "role-ramp-list");
     shades.append(shadeSummary, select, rampList);
-    const row = { container, name: nameInput, select, chip, hex, shades, shadeSummary, rampList, sources: { Light: source, Dark: darkSource }, defaults: { Light: source, Dark: darkSource }, group, advanced: isAdvancedRole({ name, group }) };
+    const row = { model, container, name: nameInput, select, chip, hex, shades, shadeSummary, rampList, sources: model.sources, defaults: model.defaults, group, advanced: model.advanced };
     shades.addEventListener("toggle", () => { if (shades.open) renderRoleRamps(row); });
-    const selectRole = () => { configurationKind=null;selectedBrandRow = null; selectedRow = row; sitePreview = row.group === "Surfaces"; refresh(); };
+    const selectRole = () => { selectProjectRole(project,view,model.id); refresh(); };
     nameInput.addEventListener("click", selectRole);
     nameInput.addEventListener("focus", selectRole);
     for (const control of [nameInput, select]) control.addEventListener("invalid", () => {
@@ -296,9 +304,10 @@ function addRole(name, source = "", group = "Custom", update = true, darkSource 
         shades.open = true;
         if (row.advanced) roleGroups.get(group).advanced.open = true;
     });
-    select.addEventListener("change", () => { selectedBrandRow = null; selectedRow = row; row.sources[theme] = select.value; refresh(); });
-    nameInput.addEventListener("input", refresh);
+    select.addEventListener("change", () => { selectRoleForEdit(row); row.sources[theme] = select.value; refresh(); });
+    nameInput.addEventListener("input", () => { model.displayName=nameInput.value; refresh(); });
     controls.append(chip, nameInput, hex, removeButton("Remove semantic role", () => {
+        project.palette.semantics.splice(project.palette.semantics.indexOf(model),1);
         roles.splice(roles.indexOf(row), 1);
         container.remove();
         updateGroup(group);
@@ -329,12 +338,12 @@ function renderComponentPreview() {
         return;
     }
     const { palette, role, theme } = previewState;
-    byId("insert-component").textContent = configurationKind ? `Insert ${configurationKind} + CSS in Figma` : "Insert card + CSS in Figma";
+    byId("insert-component").textContent = selectedComponentKind() ? `Insert ${selectedComponentKind()} + CSS in Figma` : "Insert card + CSS in Figma";
     const recipe = componentRecipe(palette, role, theme, previewState.exampleKind === "site");
-    byId("component-title").textContent = configurationKind==="button" ? `${configurationPanel.value.button.variant} button · ${configurationPanel.value.button.state}`
-        : configurationKind==="header" ? "Header" : configurationKind==="asset" ? STUDIO_ASSETS[configurationPanel.assetKey].name : role.name;
-    byId("component-context").textContent = (configurationKind ? {button:"Components → Buttons",header:"Layouts → Header",asset:"Assets"}[configurationKind] : previewState.exampleKind === "site" ? "Everyday mini site" : sampleContext(role.group)) + " · " + theme;
-    byId("component-property").textContent = `${role.name} · ${recipe.property}: ${theme === "Dark" ? role.hexDark : role.hex} · ${theme}`;
+    const component=getComponent(selectedComponentKind());
+    byId("component-title").textContent = component ? component.title(configurationPanel.value,configurationPanel.assetKey) : roleLabel(role);
+    byId("component-context").textContent = (component ? component.sectionLabel : previewState.exampleKind === "site" ? "Everyday mini site" : sampleContext(role.group)) + " · " + theme;
+    byId("component-property").textContent = `${roleLabel(role)} · ${recipe.property}: ${theme === "Dark" ? role.hexDark : role.hex} · ${theme}`;
     byId("component-preview").srcdoc = componentDocument(recipe,++previewRevision,previewFontCSS(configurationPanel.value));
     byId("component-css").textContent = recipe.learningCSS;
     byId("component-tailwind").textContent = recipe.tailwindCSS;
@@ -352,63 +361,72 @@ function updateGroup(group) {
 
 document.addEventListener("DOMContentLoaded", () => {
     const selectConfiguration=kind=>{
-        const button=configurationPanel.value.button;
-        const name=kind==="button" ? buttonStates(`${button.variant} action`).find(state=>state.state===button.state).background : kind==="header" ? "Header background" : "Surface";
-        const row=roles.find(row=>row.name.value.trim()===name);
+        const component=getComponent(kind);
+        if(!component)return;
+        const name=component.selectedRole(configurationPanel.value);
+        const row=roles.find(row=>row.model.name===name);
         if(!row){setStatus(`Restore the ${name} semantic role to preview this ${kind}.`,true);return;}
-        configurationKind=kind;selectedRow=row;selectedBrandRow=null;sitePreview=false;refresh();
+        selectProjectRole(project,view,row.model.id,kind);refresh();
     };
     configurationPanel=initializeConfiguration((value,group)=>{
-        if(group==="button" || group==="header")selectConfiguration(group);else refresh();
-    },selectConfiguration,message=>{setStatus(message,true);byId("insert-component").disabled=true;});
+        const component=componentForSettings(group);
+        if(component)selectConfiguration(component.id);else refresh();
+    },selectConfiguration,message=>{setStatus(message,true);byId("insert-component").disabled=true;},project);
     let nextBrand = 1, nextRole = 1;
-    byId("edit-theme").value = "Light";
+    byId("edit-theme").value = project.themeChoice;
+    project.palette.name=byId("palette-name").value;
+    project.createVariables=byId("create-variables").checked;
+    byId("create-variables").addEventListener("change",()=>{project.createVariables=byId("create-variables").checked});
     const systemTheme = window.matchMedia?.("(prefers-color-scheme: dark)");
     const updateTheme = () => {
-        const choice = byId("edit-theme").value;
+        const choice = project.themeChoice = byId("edit-theme").value;
         theme = choice === "System" ? systemTheme?.matches ? "Dark" : "Light" : choice;
         refresh();
     };
     byId("edit-theme").addEventListener("change", updateTheme);
-    systemTheme?.addEventListener("change", () => { if (byId("edit-theme").value === "System") updateTheme(); });
+    systemTheme?.addEventListener("change", () => { if (project.themeChoice === "System") updateTheme(); });
     byId("insert-component").addEventListener("click", () => {
         if (busy || !previewState) return;
         if(!configurationPanel.valid){setStatus("Correct the configuration settings before inserting.",true);return;}
         if (previewState.kind === "ramp") {
             const { brand, theme } = previewState;
-            const palette = { name: byId("palette-name").value, brands: [{ name: brand.name, hex: brand.hex }] };
+            const palette = { name: project.palette.name, brands: [{ name: brand.name, hex: brand.hex }] };
             setBusy(true);
             setStatus(`Inserting ${brand.name} ramp…`);
             parent.postMessage({ pluginMessage: { type: "insert-ramp", palette, brandKey: brand.key, theme,
-                configuration:configurationPanel.value,createVariables: byId("create-variables").checked } }, "*");
+                configuration:configurationPanel.value,createVariables: project.createVariables } }, "*");
             return;
         }
         const { role, theme } = previewState;
         setBusy(true);
-        setStatus(`Inserting ${role.name} example…`);
+        setStatus(`Inserting ${roleLabel(role)} example…`);
         parent.postMessage({ pluginMessage: { type: "insert-component", palette: { ...foundationInput(), semantics: roleAssignments() },
             roleToken: role.token, theme, exampleKind:previewState.exampleKind,
-            configuration:configurationPanel.value,assetKey:configurationPanel.assetKey,createVariables: byId("create-variables").checked } }, "*");
+            configuration:configurationPanel.value,assetKey:configurationPanel.assetKey,createVariables: project.createVariables } }, "*");
     });
     byId("add-brand").addEventListener("click", () => {
         let name;
-        do { name = `Brand ${nextBrand++}`; } while (brands.some(row => row.name.value.trim().toLowerCase() === name.toLowerCase()));
+        do { name = `Brand ${nextBrand++}`; } while (project.palette.brands.some(brand => brand.name.trim().toLowerCase() === name.toLowerCase()));
         addBrand(name, "#3B82F6");
     });
-    byId("add-semantic").addEventListener("click", () => addRole(`Role ${nextRole++}`));
-    byId("palette-name").addEventListener("input", refresh);
+    byId("add-semantic").addEventListener("click", () => {
+        let name;
+        do {name=`Role ${nextRole++}`}while(project.palette.semantics.some(role=>role.name===name));
+        addRole(name);
+    });
+    byId("palette-name").addEventListener("input", () => {project.palette.name=byId("palette-name").value;refresh()});
     byId("palette-form").addEventListener("submit", event => {
         event.preventDefault();
         if (busy) return;
         try {
-            const includeAdvancedGroups = [...roleGroups].filter(([, group]) => group.includeAdvanced.checked).map(([name]) => name);
+            const includeAdvancedGroups = project.palette.includeAdvancedGroups;
             const palette = buildGenerationPalette({ ...foundationInput(), semantics: roleAssignments(), includeAdvancedGroups });
             palette.includeAdvancedGroups = includeAdvancedGroups;
             setBusy(true);
             setStatus("Creating frames, swatches, and semantic colours…");
             // Figma forwards the pluginMessage payload to the main sandbox.
             parent.postMessage({ pluginMessage: {
-                type: "create-palette", palette, createVariables: byId("create-variables").checked
+                type: "create-palette", palette, createVariables: project.createVariables
             } }, "*");
         } catch (error) {
             setBusy(false);
@@ -422,14 +440,18 @@ document.addEventListener("DOMContentLoaded", () => {
             if (event.source !== byId("component-preview").contentWindow || previewState?.kind !== "component") return;
             const role = previewState.palette.semantics.find(role => role.token === event.data.token);
             if (!role || (previewState.exampleKind !== "site" && role.group !== previewState.role.group)) return;
+            const component=getComponent(selectedComponentKind());
+            if(component) {
+                try {component.validate({role,config:project.configuration,assetKey:project.assetKey})}
+                catch {return}
+            }
             const recipe = componentRecipe(previewState.palette, role, theme, previewState.exampleKind === "site");
-            byId("component-property").textContent = `${role.name} · ${recipe.property}: ${theme === "Dark" ? role.hexDark : role.hex} · ${theme}`;
+            byId("component-property").textContent = `${roleLabel(role)} · ${recipe.property}: ${theme === "Dark" ? role.hexDark : role.hex} · ${theme}`;
             if (event.data.interaction === "click" && !busy) {
-                selectedBrandRow = null;
-                selectedRow = roles.find(row => row.name.value.trim() === role.name);
+                selectProjectRole(project,view,role.id,view.selection.exampleKind);
                 previewState.role = role;
-                for (const row of roles) row.container.dataset.selected = String(row === selectedRow);
-                byId("component-title").textContent = role.name;
+                for (const row of roles) row.container.dataset.selected = String(row.model.id === view.selection.roleId);
+                byId("component-title").textContent = roleLabel(role);
                 byId("component-css").textContent = recipe.learningCSS;
                 byId("component-tailwind").textContent = recipe.tailwindCSS;
                 byId("component-html").textContent = recipe.html;
@@ -443,9 +465,9 @@ document.addEventListener("DOMContentLoaded", () => {
         setStatus([message.message, message.details].filter(Boolean).join(": "), message.type === "error");
     };
     renderBrandReferences();
-    for (const [name, hex] of SITE_BRANDS) addBrand(name, hex, false);
-    for (const role of SITE_DEFAULTS) {
-        addRole(role.name, role.sourceLight, role.group, false, role.sourceDark);
+    for (const brand of project.palette.brands) addBrand(brand.name,brand.hex,false,brand);
+    for (const role of project.palette.semantics) {
+        addRole(role.name,role.sources.Light,role.group,false,role.sources.Dark,role);
     }
     refresh();
 });

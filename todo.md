@@ -23,17 +23,45 @@ Verification completed:
 - Figma processes are running. No connected document-control session was found;
   native editor acceptance results remain unrecorded.
 
+### Refactoring verification: 2026-12-07
+
+- `npm test`: 55/55 passed after Button extraction, including the 288-case
+  lesson matrix, Tailwind compilation and native size/typography simulations.
+- Phase 2 `npm test`: 59/59 passed after direct Header/Asset extraction. Added
+  checkout-construction guards, all Header visibility/theme combinations, every
+  asset, and native Header/icon/image sizing, token bindings and source metadata.
+- Phase 3 `npm test`: 63/63 passed after registry/shared-field integration. Added
+  every field boundary, generated-control checks, role validation, and the Badge
+  extension template. The template is exercised in tests and not enabled by default.
+- Phase 4 `npm test`: 70/70 passed. Added versioned project round-trips, legacy
+  migration, all 254 label/identity invariants, contextual rename checks, explicit
+  selection/deletion, custom labels, invalid snapshots and native variable reuse.
+- Phase 5 `npm test`: 75/75 passed. Added recomposition/ID-independent layout,
+  measured reading width and probe cleanup, supported button weights, 390px
+  responsive snapshots and escaped preview document packaging.
+- `npm run check:ui`: passed, including computed preview/CSS/compiled-Tailwind
+  comparisons at all three button sizes, direct asset previews, and standalone
+  Header menu open/Escape behaviour and container widths of 320px and 900px.
+- Phase 4 browser checks also cover renamed Surface, Primary action, Heading and
+  Header labels, stable insertion IDs, custom-role source edits in both themes,
+  deletion fallback and model-backed variable-generation preferences.
+- Phase 5 browser checks pass for the extracted interaction script, measured
+  CSS reading width, supported button weights and live hero clamp sizing, in
+  addition to the existing 254-role/theme/navigation/configuration checks.
+- No connected document-control session was found on recheck. Figma desktop
+  acceptance remains pending; A01, A03 and the other open audit items remain.
+
 ### Confirmed defects and corrective work
 
 | ID | Priority | Finding | Complete when |
 | --- | --- | --- | --- |
 | A01 | P1 | Several default button foreground/background pairs have insufficient contrast. | Default enabled states pass the applicable contrast threshold in both themes, with pair-based regression coverage. |
-| A02 | P1 | Production CSS/Tailwind lessons ignore configured button geometry. | Preview, native object, production CSS, and compiled Tailwind agree on selected geometry and typography. |
+| A02 | Resolved in automated checks | Button lesson/export geometry now shares the configured model. | Regression matrix and compiled Tailwind/browser comparisons pass; native desktop acceptance remains under Priority 1. |
 | A03 | P1 | A failed render removes canvas output but leaves variable writes behind. | Failed requests restore existing variable values and remove newly created variables/collections, or provide an explicit, recoverable partial-result contract. |
-| A04 | P2 | Renaming a built-in semantic role can remove its contextual binding. | Stable role identities survive display-name edits, or required built-in identities are protected with clear UI rules. |
-| A05 | P2 | Native rendering covers only part of the browser style model. | Documented native behaviour matches supported reading width, button weight, and responsive typography; tests compare actual styles and intended native equivalents. |
+| A04 | Resolved in automated checks | Role labels are independent of canonical identities and token paths. | Rename/context, migration, custom-role, deletion and variable-reuse regressions pass; native desktop acceptance remains separate. |
+| A05 | Resolved for the documented model | Native layout, reading width and supported typography have explicit snapshot rules. | Native/browser regressions cover the supported matrix; desktop acceptance remains separate. |
 | A06 | P3 | esbuild 0.27.7 is covered by a low-severity Windows development-server advisory. | Upgrade to a patched version and rerun build/tests/browser/security audit. |
-| A07 | P3 | Legacy preview code and older UI terminology remain. | Remove/archive unused preview code and reconcile current names/instructions throughout docs. |
+| A07 | Resolved | Obsolete preview integration removed; current source guidance uses Brand palette and Component preview. | Reference websites remain as token/asset provenance. |
 
 P1 means recommended release-blocking correctness work. P2 is follow-up product
 correctness/usability. P3 is maintenance. Figma desktop acceptance is an additional
@@ -64,15 +92,19 @@ specifies 4.5:1 for normal text, with a 3:1 large-text exception and inactive-co
 
 ### A02 — button lesson/export parity
 
-Reproduction: configure Primary / Medium with radius 16px, horizontal padding
+Original reproduction: configure Primary / Medium with radius 16px, horizontal padding
 24px, and vertical padding 10px. The recipe/native model records those values,
 but the production `.ds-button--primary` lesson still emits 12px padding at the
 default spacing unit and a 0.375rem (6px) radius. The Tailwind example still uses
-`p-3 rounded-md`. See `js/component-recipes.js`, productionCSS/utilityOptions.
+`p-3 rounded-md`.
 
-Generate lesson geometry, sizing, font settings, and optional icon markup from
-the same configuration/model. Add comparisons against computed preview styles
-and compile the Tailwind examples; current checks inspect snippet strings only.
+Implemented 2026-12-07 in `js/components/button.js`: lesson geometry now consumes
+the configured style model; exported markup includes the selected icon and label.
+Regressions cover 288 variant/state/size/theme combinations and compile all six
+states at all three sizes with Tailwind. Chromium compares real preview, lesson
+CSS, and compiled Tailwind geometry/font settings for all three sizes. Native
+simulations cover configured geometry, icon spacing and typography; desktop
+acceptance remains pending. A05's broader renderer limitations remain separate.
 
 ### A03 — failure recovery after variable writes
 
@@ -88,25 +120,30 @@ an equivalent recovery mechanism, including failures during variable writes.
 
 ### A04 — semantic role identity
 
-Reproduction: rename Surface to Card surface while retaining its Surfaces group
+Original reproduction: rename Surface to Card surface while retaining its Surfaces group
 and sources. The palette is valid. The selected recipe targets `card` instead
 of `order`; `styles.order.background` has a fallback HEX with no semantic token,
 while the renamed token is assigned to the outer card.
 
-`SampleColors` and contextual recipe maps look up canonical roles by editable
-names. The UI permits editing those names. Separate immutable role identity from
-editable labels, or explicitly protect required built-in names. Cover rename,
-removal, and custom-role behaviour together.
+Implemented in phase 4 on 2026-12-07: the editor changes `displayName`, while
+canonical `name`, `id`, CSS aliases and Figma token paths remain stable. Project
+records and explicit ID-based selection replace DOM-backed palette data and
+parallel preview flags. Tests cover all 254 identities, contextual targets in both
+themes, custom labels, deletion fallback, legacy migration and native variable
+reuse. Earlier legacy data without identities cannot reveal a renamed role's
+original meaning; imports establish identity from their canonical `name`.
 
 ### A05 — native/browser style parity
 
-Code review: `js/configured-recipes.js` records paragraph `maxInlineSize` in ch,
-but `js/figma/recipe-renderer.js` does not consume it. Browser button assets use
-font weight 600 while ordinary native button text retains Regular. Native hero
-sizes are fixed snapshots while browser hero typography uses clamp/container
-rules. Some differences are appropriate for a fixed 390px export; define and
-test that policy instead of describing all styles as equivalent. SVG paint
-snapshots and non-interactive native form controls are already documented limitations.
+Implemented in phase 5: authored `layout` resolves to `nativeLayout` after
+composition; the renderer reads direction, fill/fixed/hug sizing, text alignment
+and visibility instead of interpreting IDs. Reading width uses a cached native
+zero-glyph measurement. Asset buttons use supported Bold 700 or Regular 400 in
+both browser and native output. Hero type resolves its clamp at 390px, and compact
+native navigation starts closed. README documents supported properties and limits,
+including fill-width frames, fixed icons, SVG paint snapshots, visual controls and
+the vertically stacked native screens. Automated checks pass; native desktop
+acceptance remains a separate release gate.
 
 ### A06/A07 — dependency and maintenance
 
@@ -117,10 +154,10 @@ The current build uses `build()`, not the development server, which limits this
 project's exposure. This is a development dependency finding, not evidence of
 a vulnerability in the shipped Figma UI.
 
-`js/ui/site-preview.js` has no current imports and retains the older Basic/Advanced
-preview implementation. Some checklist wording still says Brand color tokens.
-Keep the reference websites for token provenance; remove/archive unused runtime
-integration separately from those reference assets.
+Phase 5 removed the unreferenced `js/ui/site-preview.js` Basic/Advanced runtime
+integration. The reference websites remain for token and asset provenance.
+Current instructions use Brand palette and Component preview; historical sprint
+notes remain explicitly historical. A06 is still open.
 
 ### Product completion decisions
 
@@ -128,15 +165,47 @@ integration separately from those reference assets.
   assignments, theme choice, configuration, and selection are session-only;
   startup repopulates supplied defaults. Metadata snapshots exist on inserted
   examples, but there is no UI to restore a complete Studio project from them.
-- [ ] If persistence is adopted, add versioned project serialization, restore,
-  reset, and migration tests. Avoid losing current work when importing invalid data.
+- [x] Add the versioned project model, validated serialization/parsing boundary,
+  legacy-palette migration and regression tests (phase 4).
+- [ ] If persistence is adopted, add save/load/reset UI and an explicit storage
+  policy. Validate imports before replacing the current project; selection is view state.
 - [ ] Decide whether to adopt the proposed Global styles name. Foundations is
   still the implemented label; the earlier naming suggestion was not an implemented change.
 - [ ] Complete native Figma acceptance below, verify the assigned registration ID,
   and include all new font assets/licenses/catalogue/build scripts in the release.
 
-Recommended order: A01/A02 → A03 → A04 → native acceptance → persistence decision
-and A05 → A06/A07/release packaging. Add regressions for each reproduced defect.
+Remaining order: A01 → A03 → native acceptance → persistence decision
+and A06/release packaging. Add regressions for each reproduced defect.
+
+## Architecture simplification proposal: 2026-12-06
+
+Goal: make the app understandable and extensible by its owner using the current
+JavaScript/HTML/CSS stack. The detailed proposal and learning route are in
+README.md under Architecture review and refactoring plan. There are five phases:
+All five phases are implemented: Buttons, Header/Assets, registry/controls,
+project state, and preview/test/native-layout cleanup. Remaining audit fixes and
+desktop release acceptance are separate workstreams.
+
+- [x] Extract Button construction and resolved styles; make production CSS,
+  Tailwind, preview, and native export consume the same geometry (A02).
+- [x] Build Header/Asset examples directly, then compose the mini site from the
+  reusable parts. Implemented in `js/components/header.js` and `asset.js` on
+  2026-12-07. Local recipe medians: Header 80.59 → 3.49ms; icon 77.48 → 1.26ms.
+  Retained style entries: Header 1,519 → 14; icon 1,520 → 3. Native desktop
+  acceptance remains a separate release check.
+- [x] Add a small component registry and a documented component template, with
+  ordinary control definitions shared by defaults, form bounds, and validation.
+  Implemented 2026-12-07: `components/index.js`, `configuration-fields.js`, build-time
+  control markup, and `Documentation/templates/badge.js` with a README walkthrough.
+- [x] Introduce a versioned project object and explicit preview selection;
+  decouple immutable role IDs from labels without changing existing token names.
+  Implemented 2026-12-07 in `project-model.js` and `role-identity.js`. No autosave
+  or save/load UI was added; those remain a product decision.
+- [x] Make native layout properties explicit in the model, replacing special
+  layout decisions based on component IDs. Document renderer capabilities (A05).
+- [x] Extract iframe interaction code and Figma test helpers into focused modules.
+- [x] Add the Badge extension template and README tutorial using supported model primitives.
+- [x] Add JSDoc node/layout hints, a native support matrix and focused snapshot tests.
 
 ## Priority 1: Figma desktop release verification
 
@@ -231,7 +300,8 @@ and reopen the plugin after rebuilding.
 
 ## Current product scope: implemented
 
-These features are available. Open correctness exceptions are recorded in A01–A05 above.
+These features are available. Remaining corrective work is recorded in A01, A03
+and A06 above; native desktop acceptance remains pending.
 
 - [x] Curated 17-family serif/sans-serif font catalogue, including DM Sans and
   DM Serif Display/Text, offline preview font files, complete OFL notices, and
@@ -282,6 +352,6 @@ current release scope is the palette, semantic editor, previews, and Figma outpu
 
 ## Release preparation
 
-- [ ] Resolve the release-blocking audit findings A01–A03 and record regressions.
+- [ ] Resolve the remaining release-blocking audit findings A01 and A03 (A02 has automated coverage).
 - [ ] Complete Priority 1 and fix any observed native Figma defects.
 - [ ] Before registration/publication, use the plugin ID assigned by Figma.
